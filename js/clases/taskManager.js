@@ -176,4 +176,29 @@ export class taskManager {
 
         }
     }
+
+    // * Método para buscar tareas
+    buscarTareas(termino) {
+
+        // * Normalizar el texto de búsqueda
+        const normalizar = texto => {
+
+            return String(texto ?? "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim();
+
+        };
+
+        const busqueda = normalizar(termino);
+
+        if (!busqueda) {
+            return [];
+        }
+
+        return this.tareas.filter(tarea =>
+            normalizar(tarea.titulo).includes(busqueda)
+        );
+    }
 }

@@ -12,12 +12,19 @@
     --Moss-green: #839958;
     --Beige: #F7F4D5;
     --Rosy-brown: #D3968C;
-    --Midnight-green: #105666;
 
     /* * FUENTES */
     --Font-title: 'Jomhuria', serif;
     --Font-subtitle: 'Kokoro', sans-serif;
     --Font-body: 'Montserrat Alternates', sans-serif;
+}
+
+/* PALETA PARA MODO OSCURO */
+body.modo-oscuro {
+    --Dark-green: #9fbc65;
+    --Moss-green: #0d231a;
+    --Beige: #041c13c9;
+    --Rosy-brown: #ebb5ad;
 }
 
 /* * ICONOS*/
@@ -167,7 +174,7 @@ input {
     padding: 0.625rem;
     margin: 0;
 
-    border: 1px solid rgba(255, 250, 244, 0.35);
+    border: 1px solid var(--Rosy-brown);
     border-radius: 1.5rem;
 
     box-shadow: 0 0.3125rem 1.125rem rgba(0, 0, 0, 0.15);
@@ -376,7 +383,7 @@ ul {
 }
 
 .dia {
-    background-color: white;
+    background-color: var(--Beige);
 
     border: 1px solid rgba(131, 153, 88, 0.2);
     border-radius: 0.3125rem;
@@ -477,4 +484,191 @@ ul {
 .alerta-pequena .swal2-icon {
     transform: scale(1.2);
     margin: 1rem auto !important;
+}
+
+/* * Contenedor del buscador */
+.buscador-tareas {
+    position: relative;
+    width: 100%;
+}
+
+/* * Lista desplegable de resultados */
+.resultados-busqueda {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    max-height: 250px;
+    overflow-y: auto;
+
+    background-color: var(--Beige);
+    border: 1px solid var(--Rosy-brown);
+    border-radius: 8px;
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+
+    z-index: 1050;
+}
+
+/* * Mostrar resultados */
+.resultados-busqueda.mostrar {
+    display: block;
+}
+
+/* * Cada sugerencia */
+.resultado-item {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+
+    border: none;
+    background: transparent;
+
+    text-align: left;
+    color: inherit;
+
+    transition: background-color 0.2s ease;
+}
+
+/* * Efecto hover */
+.resultado-item:hover {
+    background-color: rgba(128, 128, 128, 0.2);
+}
+
+/* * Mensaje sin resultados */
+.resultado-vacio {
+    padding: 15px;
+    text-align: center;
+    color: var(--Dark-green);
+}
+
+/* * Contenedor del buscador */
+.contenedor-buscador {
+    overflow: visible;
+    position: relative;
+    z-index: 10;
+}
+
+.buscador-tareas {
+    position: relative;
+    width: 100%;
+}
+
+/* * Lista desplegable */
+.resultados-busqueda {
+    display: none;
+
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+
+    width: 100%;
+    max-height: 250px;
+    overflow-y: auto;
+
+    background-color: var(--Beige);
+    color: var(--Rosy-brown);
+
+    border: 1px solid var(--Rosy-brown);
+    border-radius: 12px;
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+
+    z-index: 1050;
+}
+
+.resultados-busqueda.mostrar {
+    display: block;
+}
+
+/* * Elementos de resultados */
+.resultado-item {
+    display: block;
+    width: 100%;
+
+    padding: 12px 15px;
+
+    border: none;
+    background: transparent;
+
+    text-align: left;
+    color: var(--Rosy-brown);
+
+    transition: background-color 0.2s ease;
+}
+
+.resultado-item:hover,
+.resultado-item:focus-visible {
+    background-color: var(--Rosy-brown);
+    color: var(--Beige);
+}
+
+/* * Sin coincidencias */
+.resultado-vacio {
+    padding: 15px;
+    text-align: center;
+    color: var(--Rosy-brown);
+}
+
+/* * Círculo de avance diario */
+.circulo-avance {
+
+    --porcentaje: 0%;
+
+    width: 4.0625rem;
+    height: 4.0625rem;
+
+    border-radius: 50%;
+
+    background: conic-gradient(
+        var(--Rosy-brown) var(--porcentaje),
+        var(--Beige) var(--porcentaje)
+    );
+
+    position: relative;
+
+    transition: background 0.4s ease;
+
+}
+
+/* * Centro del círculo */
+.circulo-avance::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 3rem;
+    height: 3rem;
+
+    background-color: var(--color-fondo, var(--Dark-green));
+
+    border-radius: 50%;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+}
+
+.form-control, .form-select {
+    background-color: var(--Rosy-brown) !important;
+    color: var(--Beige) !important;
+    border: 1px solid var(--Beige);
+}
+
+/* Cuando seleccionamos el input */
+.form-control:focus, .form-select:focus {
+    background-color: var(--Rosy-brown) !important;
+    color: var(--Beige) !important;
+    border-color: var(--Beige);
+    box-shadow: 0 0 0 0.25rem rgba(188, 143, 143, 0.25);
+}
+
+/* Color del texto de ayuda */
+.form-control::placeholder, .form-select::placeholder {
+    color: var(--Beige);
+    opacity: 0.7;
 }
