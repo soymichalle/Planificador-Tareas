@@ -383,6 +383,13 @@ ul {
 }
 
 .dia {
+    width: 100%;
+    padding: 0.35rem 0.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.25rem;
     background-color: var(--Beige);
 
     border: 1px solid rgba(131, 153, 88, 0.2);
@@ -391,11 +398,176 @@ ul {
     font-family: var(--Font-body);
     font-size: 0.75rem;
     color: var(--Dark-green);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+/* * Tamaño de los días */
+#calendario-grid .dia {
+    min-height: 5rem;
+}
+
+#calendario-mini .dia {
+    min-height: 2.8rem;
+}
+
+/* * Selección del día */
+.dia-seleccionado {
+    outline: 2px solid var(--Rosy-brown);
+    outline-offset: -2px;
+}
+
+/* * Número del día */
+.numero-dia {
+    font-weight: 600;
+}
+
+/* * Indicadores */
+.indicadores-calendario {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+}
+
+/* * Indicador de actividad */
+.indicador-dia {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+}
+
+/* * Tareas individuales */
+.indicador-tarea {
+    background-color: var(--Moss-green);
+}
+
+/* * Tareas completadas */
+.indicador-tarea.completada {
+    opacity: 0.4;
+}
+
+/* * Ocurrencias recurrentes */
+.indicador-tracker {
+    background-color: var(--Rosy-brown);
+}
+
+/* * Ocurrencias completadas */
+.indicador-tracker.completada {
+    opacity: 0.4;
+}
+
+/* * Ocurrencias suspendidas */
+.indicador-tracker.suspendida {
+    opacity: 0.35;
+}
+
+/* * Actividades adicionales */
+.indicadores-calendario small {
+    font-size: 0.6rem;
+    font-weight: bold;
+}
+
+/* * Panel de detalle */
+.detalle-dia {
+    border-top: 1px solid var(--Rosy-brown);
+    padding-top: 1.5rem;
+}
+
+/* * Encabezado del detalle */
+.detalle-dia-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+/* * Listado de actividades */
+.lista-actividades {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+/* * Tarjeta de actividad */
+.actividad-calendario {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+
+    border: 1px solid var(--Rosy-brown);
+    border-radius: 0.75rem;
+    background-color: var(--Beige);
+}
+
+.actividad-calendario-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.reprogramar-actividad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
 }
 
 .dia-actual {
     background-color: var(--Rosy-brown);
     color: var(--Beige);
+    font-weight: bold;
+}
+
+/* * Contenedor de indicadores */
+.indicadores-calendario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+}
+
+/* * Indicadores de actividades */
+.indicador-dia {
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+}
+
+/* * Tareas individuales */
+.indicador-tarea {
+    background-color: var(--Moss-green);
+}
+
+/* * Tareas completadas */
+.indicador-tarea.completada {
+    opacity: 0.4;
+}
+
+/* * Ocurrencias recurrentes */
+.indicador-tracker {
+    background-color: var(--Rosy-brown);
+}
+
+/* * Ocurrencias completadas */
+.indicador-tracker.completada {
+    opacity: 0.4;
+}
+
+/* * Ocurrencias suspendidas */
+.indicador-tracker.suspendida {
+    background-color: var(--Dark-green);
+    opacity: 0.35;
+}
+
+/* * Contador de actividades adicionales */
+.indicadores-calendario small {
+    font-size: 0.55rem;
     font-weight: bold;
 }
 
@@ -621,10 +793,8 @@ ul {
 
     border-radius: 50%;
 
-    background: conic-gradient(
-        var(--Rosy-brown) var(--porcentaje),
-        var(--Beige) var(--porcentaje)
-    );
+    background: conic-gradient(var(--Rosy-brown) var(--porcentaje),
+            var(--Beige) var(--porcentaje));
 
     position: relative;
 
@@ -653,14 +823,16 @@ ul {
 
 }
 
-.form-control, .form-select {
+.form-control,
+.form-select {
     background-color: var(--Rosy-brown) !important;
     color: var(--Beige) !important;
     border: 1px solid var(--Beige);
 }
 
 /* Cuando seleccionamos el input */
-.form-control:focus, .form-select:focus {
+.form-control:focus,
+.form-select:focus {
     background-color: var(--Rosy-brown) !important;
     color: var(--Beige) !important;
     border-color: var(--Beige);
@@ -668,7 +840,8 @@ ul {
 }
 
 /* Color del texto de ayuda */
-.form-control::placeholder, .form-select::placeholder {
+.form-control::placeholder,
+.form-select::placeholder {
     color: var(--Beige);
     opacity: 0.7;
 }

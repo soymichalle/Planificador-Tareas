@@ -214,7 +214,7 @@
                                 <!-- FILTROS -->
                                 <div class="d-flex flex-wrap gap-4 mb-3">
 
-                                    <div class="d-flex align-items-center gap-2">
+                                    <!-- <div class="d-flex align-items-center gap-2">
                                         <input type="radio" id="diaria" name="frecuencia" class="radio-personalizado">
                                         <label for="diaria">DIARIA</label>
                                     </div>
@@ -227,7 +227,7 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <input type="radio" id="mensual" name="frecuencia" class="radio-personalizado">
                                         <label for="mensual">MENSUAL</label>
-                                    </div>
+                                    </div> -->
 
                                     <div class="d-flex align-items-right gap-2">
                                         <a class="boton-rosa" href="#tareas">
@@ -326,7 +326,10 @@
 
                     <div class="row align-items-center g-3 py-3">
                         <div class="col-12 col-md-8">
-                            <div class="d-flex gap-2 px-2" id="filtroFrecuencia">
+                            <p class="mb-0">
+                                Administra tus actividades y pendientes individuales.
+                            </p>
+                            <!-- <div class="d-flex gap-2 px-2" id="filtroFrecuencia">
 
                                 <button type="button" class="boton-rosa btn-todas">
                                     Todas
@@ -344,7 +347,7 @@
                                     Mensuales
                                 </button>
 
-                            </div>
+                            </div> -->
                         </div>
                         <div class="col-12 col-md-4">
 
@@ -389,6 +392,15 @@
                     <div id="calendario-grid" class="calendario-grid">
 
                         <!-- JavaScript generará los días -->
+
+                    </div>
+
+                    <!-- DETALLE DE ACTIVIDADES DEL DÍA -->
+                    <div id="detalle-dia" class="detalle-dia mt-4" aria-live="polite">
+
+                        <div class="text-center py-4">
+                            <p>Selecciona un día para consultar tus actividades.</p>
+                        </div>
 
                     </div>
 
@@ -440,22 +452,7 @@
                         </div>
 
                         <div class="mb-2">
-                            <select class="form-select" id="estado-tarea" required disabled>
-                                <option value="pendiente">Pendiente</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-2">
-                            <input type="date" class="form-control" id="fecha-tarea" required>
-                        </div>
-
-                        <div class="mb-2">
-                            <select class="form-select" id="frecuencia-tarea" required>
-                                <option value="">Frecuencia</option>
-                                <option value="Diaria">Diaria</option>
-                                <option value="Semanal">Semanal</option>
-                                <option value="Mensual">Mensual</option>
-                            </select>
+                            <input type="date" class="form-control" min="" id="fecha-tarea" required>
                         </div>
 
                     </form>
@@ -467,8 +464,7 @@
                         Cancelar
                     </button>
 
-                    <button type="submit" form="formulario-tarea" class="boton-rosa" data-bs-dismiss="modal"
-                        data-bs-dismiss="modal">
+                    <button type="submit" form="formulario-tarea" class="boton-rosa">
                         Guardar
                     </button>
                 </div>

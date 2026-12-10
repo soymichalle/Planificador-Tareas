@@ -24,7 +24,6 @@ export class taskManager {
             infoTarea.descripcion,
             infoTarea.categoria,
             infoTarea.fecha,
-            infoTarea.frecuencia,
             infoTarea.estado,
         )
 
@@ -44,33 +43,19 @@ export class taskManager {
     // * Método para obtener una tarea por su ID
     obtenerTareaPorId(idTarea) {
 
-        let encontrada;
-
-        for (let tarea of this.tareas) {
-
-            if (tarea.id === idTarea) {
-                encontrada = tarea;
-                break;
-            }
-
-        }
-
-        return encontrada;
-
+        return this.tareas.find(
+            tarea => tarea.id === idTarea
+        );
     }
+
 
     // * Se crea el método para eliminar una tarea del gestor
     eliminarTarea(tareaId) {
 
-        const nuevasTareas = [];
+        this.tareas = this.tareas.filter(
+            tarea => tarea.id !== tareaId
+        );
 
-        for (let tarea of this.tareas) {
-            if (tarea.id != tareaId) {
-                nuevasTareas.push(tarea);
-            }
-        }
-
-        this.tareas = nuevasTareas;
         this.guardarTareas();
 
     }
@@ -80,35 +65,22 @@ export class taskManager {
 
         const tarea = this.obtenerTareaPorId(id);
 
-        if (tarea) {
-            tarea.estado = tarea.estado === "completada"
-                ? (tarea.estaVencida() ? "vencida" : "pendiente")
-                : "completada";
-        }
+        if (!tarea) return false;
+
+        tarea.estado = tarea.estado === "completada"
+            ? (tarea.estaVencida() ? "vencida" : "pendiente")
+            : "completada";
 
         this.guardarTareas();
 
-    }
-
-    // * Se crea el método para filtrar las tareas por frecuencia
-    filtrarPorFrecuencia(frecuencia) {
-
-        if (frecuencia === "todas") {
-            return this.tareas;
-        }
-
-        return this.tareas.filter(
-            tarea => tarea.frecuencia === frecuencia
-        );
+        return true;
 
     }
 
     // * Método para editar una tarea
     editarTarea(tareaId, nuevosDatos) {
 
-        const tarea = this.tareas.find(
-            tarea => tarea.id === tareaId
-        );
+        const tarea = this.obtenerTareaPorId(tareaId);
 
         if (!tarea) {
             return false;
@@ -118,7 +90,6 @@ export class taskManager {
         tarea.descripcion = nuevosDatos.descripcion;
         tarea.categoria = nuevosDatos.categoria;
         tarea.fecha = nuevosDatos.fecha;
-        tarea.frecuencia = nuevosDatos.frecuencia;
 
         this.guardarTareas();
 
@@ -159,13 +130,13 @@ export class taskManager {
                     tarea.descripcion,
                     tarea.categoria,
                     tarea.fecha,
-                    tarea.frecuencia,
                     tarea.estado
                 );
 
             });
 
-            this.currentId = datos.currentId;
+            this.currentId = datos.currentId ??
+                Math.max(0, ...this.tareas.map(tarea => tarea.id));
 
         } catch (error) {
 

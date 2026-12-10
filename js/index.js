@@ -1,5 +1,5 @@
 // * Se importan las clases y módulos necesarios
-import { gestor, renderizarTareas, renderizarResumenTareas, renderizarEstadisticas} from "./views/taskView.js";
+import { gestor, renderizarTareas, renderizarResumenTareas, renderizarEstadisticas, renderizarAvanceDiario } from "./views/taskView.js";
 import "./views/calendarView.js"
 import { prepararEdicion } from "./taskNew.js";
 import { obtenerFraseDelDia } from "./views/phraseView.js";
@@ -18,15 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
 const enlaces = document.querySelectorAll(".sidebar-link");
 const vistas = document.querySelectorAll(".vista");
 const contenedorTareas = document.getElementById("contenedor-tareas");
-const filtroFrecuencia = document.getElementById("filtroFrecuencia");
 const inicio = document.getElementById("inicio");
-
-const frecuencias = {
-    "btn-todas": "todas",
-    "btn-dia": "Diaria",
-    "btn-semana": "Semanal",
-    "btn-mes": "Mensual"
-};
 
 const botonTema = document.getElementById("boton-tema");
 const iconoTema = document.getElementById("icono-tema");
@@ -184,52 +176,6 @@ contenedorTareas.addEventListener("click", (event) => {
 
 });
 
-// * Evento filtro de frecuencia en vista de tareas
-filtroFrecuencia.addEventListener("click", (e) => {
-
-    const boton = e.target.closest("button");
-
-    if (!boton) return;
-
-    const claseBoton = Object.keys(frecuencias).find(clase =>
-        boton.classList.contains(clase)
-    );
-
-    if (!claseBoton) return;
-    
-    // * Actualizar estilos de los botones
-    const botones = filtroFrecuencia.querySelectorAll("button");
-
-    botones.forEach(boton => {
-        boton.classList.remove("boton-rosa");
-        boton.classList.add("boton-beige");
-    });
-
-    boton.classList.remove("boton-beige");
-    boton.classList.add("boton-rosa");
-
-    const frecuencia = frecuencias[claseBoton];
-    const tareasFiltradas = gestor.filtrarPorFrecuencia(frecuencia);
-
-    renderizarTareas(tareasFiltradas);
-
-});
-
-// * Evento filtro de frecuencia en vista inicio
-inicio.addEventListener("change", (e) => {
-    if (!e.target.matches('input[name="frecuencia"]')) return;
-
-    const frecuenciasInicio = {
-        diaria: "Diaria",
-        semanal: "Semanal",
-        mensual: "Mensual"
-    };
-
-    const frecuencia = frecuenciasInicio[e.target.id];
-
-    renderizarResumenTareas(frecuencia);
-});
-
 // * Evento para cambiar modos claro u oscuro
 botonTema.addEventListener("click", () => {
 
@@ -308,7 +254,7 @@ buscadorTareas.addEventListener("input", () => {
                 : "Pendiente";
 
         detalle.textContent =
-            `${tarea.categoria} · ${tarea.frecuencia} · ${estado}`;
+            `${tarea.categoria} · ${estado}`;
 
         opcion.append(titulo, detalle);
 
@@ -423,3 +369,4 @@ navegar();
 renderizarTareas();
 renderizarResumenTareas();
 renderizarEstadisticas();
+renderizarAvanceDiario();

@@ -4,7 +4,6 @@ import { taskManager } from "../clases/taskManager.js";
 export const gestor = new taskManager();
 
 // * Datos de prueba
-// * Datos iniciales de prueba
 if (!localStorage.getItem("planificador_tareas")) {
 
     gestor.agregarTarea({
@@ -12,7 +11,6 @@ if (!localStorage.getItem("planificador_tareas")) {
         descripcion: "Repasar eventos del DOM",
         categoria: "Estudio",
         fecha: "2026-11-06",
-        frecuencia: "Diaria",
         estado: "completada" // para pruebas
     });
 
@@ -21,7 +19,7 @@ if (!localStorage.getItem("planificador_tareas")) {
         descripcion: "Mejorar sección de contacto",
         categoria: "Personal",
         fecha: "2026-11-04",
-        frecuencia: "Semanal"
+        estado: "pendiente"
     });
 
 };
@@ -29,10 +27,14 @@ if (!localStorage.getItem("planificador_tareas")) {
 // * Renderizar cards en vista tareas
 export function renderizarTareas(tareasAMostrar = gestor.obtenerTareas()) {
 
-    const tareas = tareasAMostrar;
     const contenedor = document.getElementById("contenedor-tareas");
 
-    if (gestor.tareas.length === 0) {
+    if (!contenedor) return;
+
+    const tareas = tareasAMostrar;
+
+    // * No existen tareas
+    if (tareas.length === 0) {
         contenedor.innerHTML = `
             <div class="text-center py-5">
                 <div class="card contenedor h-100">
@@ -91,7 +93,6 @@ export function renderizarTareas(tareasAMostrar = gestor.obtenerTareas()) {
 
                         <p>Fecha: ${tarea.fecha}</p>
                         <p>Categoría: ${tarea.categoria}</p>
-                        <p>Frecuencia: ${tarea.frecuencia}</p>
 
                     </div>
                 </div>
@@ -103,15 +104,19 @@ export function renderizarTareas(tareasAMostrar = gestor.obtenerTareas()) {
 }
 
 // * Renderizar resumen de tareas en inicio
-export function renderizarResumenTareas(frecuencia = "todas") {
+export function renderizarResumenTareas() {
 
     const contenedorResumen = document.getElementById("resumen-tareas");
 
+    if (!contenedorResumen) return;
+
+    // * Se pbtiene tareas pendientes y vencidas
     const tareasPendientes = gestor.obtenerTareas()
-        .filter(tarea => frecuencia === "todas" || tarea.frecuencia === frecuencia)
         .filter(tarea => tarea.estado !== "completada")
+        .sort((a, b) => a.fecha.localeCompare(b.fecha))
         .slice(0, 3);
 
+    //*No hay tareas pendientes
     if (tareasPendientes.length === 0) {
 
         contenedorResumen.innerHTML = `
@@ -120,26 +125,6 @@ export function renderizarResumenTareas(frecuencia = "todas") {
                 <p>No tienes tareas pendientes. ¡Disfruta tu tranquilidad!</p>
             </div>
         `;
-
-        return;
-    }
-
-    // * Mensaje cuando no hay coincidencias
-    if (tareas.length === 0) {
-
-        contenedor.innerHTML = `
-        <div class="col-12 text-center py-5">
-            <span class="material-symbols-outlined">
-                search_off
-            </span>
-
-            <h5>No encontramos resultados</h5>
-
-            <p>
-                No hay tareas que coincidan con tu búsqueda.
-            </p>
-        </div>
-    `;
 
         return;
     }
@@ -171,7 +156,6 @@ export function renderizarResumenTareas(frecuencia = "todas") {
 
                         <small>
                             Fecha: ${tarea.fecha} |
-                            ${tarea.frecuencia}
                         </small>
 
                     </div>
@@ -193,6 +177,8 @@ export function renderizarAvanceDiario() {
     const porcentajeAvance = document.getElementById("porcentaje-avance");
     const circuloAvance = document.getElementById("circulo-avance");
     const resumenAvance = document.getElementById("resumen-avance");
+
+    if ( !fechaHoy || !diaSemana || !porcentajeAvance || !circuloAvance || !resumenAvance ) return;
 
     // * Obtener fecha actual
     const hoy = new Date();
@@ -259,15 +245,17 @@ export function renderizarAvanceDiario() {
 
 // * Renderizar estadísticas generales de tareas
 export function renderizarEstadisticas() {
-
-    // * Obtener las tareas almacenadas
-    const tareas = gestor.obtenerTareas();
-
+    
     // * Obtener los elementos del HTML
     const totalCompletadas = document.getElementById("total-completadas");
     const totalPendientes = document.getElementById("total-pendientes");
     const totalVencidas = document.getElementById("total-vencidas");
-
+    
+    if (!totalCompletadas || !totalPendientes || !totalVencidas) return;
+    
+    // * Obtener las tareas almacenadas
+    const tareas = gestor.obtenerTareas();
+    
     // * Calcular cantidades
     const completadas = tareas.filter(
         tarea => tarea.estado === "completada"

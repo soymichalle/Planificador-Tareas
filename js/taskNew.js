@@ -1,9 +1,11 @@
 // * Se importan las clases y módulos necesarios
 import { notificarExito, notificarError } from "./alertas.js";
-import { gestor, renderizarTareas, renderizarResumenTareas } from "./views/taskView.js";
+import { gestor, renderizarTareas, renderizarResumenTareas, renderizarEstadisticas, renderizarAvanceDiario } from "./views/taskView.js";
 
-// * Se obtiene el formulario
+// * Se obtiene el formulario y el modal
 const formulario = document.querySelector("#formulario-tarea");
+const modalElemento = document.querySelector("#modalNuevaTarea");
+const fechaInput = document.getElementById("fecha-tarea");
 
 // * Variable para identificar si estamos editando
 let tareaEnEdicion = null;
@@ -11,6 +13,8 @@ let tareaEnEdicion = null;
 // * Función para validar los campos del formulario
 function validFormFieldInput(data) {
 
+    const fechaSeleccionada = fechaInput.value;
+    const fechaActual = obtenerFechaActual();
 
     if (!data.titulo.trim()) {
         return notificarError("Oh-uh! Parece que no has digitado el titulo. Por favor, verifica");
@@ -20,16 +24,20 @@ function validFormFieldInput(data) {
         return notificarError("Oh-uh! Parece que no has digitado la fecha. Por favor, verifica");
     }
 
-    if (!data.estado) {
-        return notificarError("Oh-uh! Parece que no has seleccionado un estado. Por favor, verifica");
+    const tareaOriginal = tareaEnEdicion !== null
+        ? gestor.obtenerTareaPorId(tareaEnEdicion)
+        : null;
+
+    const conservaFechaAnterior = tareaOriginal &&
+        data.fecha === tareaOriginal.fecha;
+
+    if (fechaSeleccionada < fechaActual && !conservaFechaAnterior) {
+        notificarError("Oh-uh! La fecha no puede ser anterior al día de hoy. Por favor, verifica");
+        return;
     }
 
     if (!data.categoria) {
         return notificarError("Oh-uh! Parece que no has seleccionado una categoria. Por favor, verifica");
-    }
-
-    if (!data.frecuencia) {
-        return notificarError("Oh-uh! Parece que no has seleccionado una frecuencia. Por favor, verifica");
     }
 
     return true;
@@ -39,21 +47,18 @@ function validFormFieldInput(data) {
 // * Cargar información de una tarea para editar
 export function prepararEdicion(tareaId) {
 
-    const tarea = gestor.obtenerTareas().find(
-        tarea => tarea.id === tareaId
-    );
+    const tarea = gestor.obtenerTareaPorId(Number(tareaId));
 
     if (!tarea) {
         return;
     }
 
-    tareaEnEdicion = tareaId;
+    tareaEnEdicion = tarea.id;
 
     document.querySelector("#titulo-tarea").value = tarea.titulo;
     document.querySelector("#descripcion-tarea").value = tarea.descripcion;
     document.querySelector("#categoria-tarea").value = tarea.categoria;
     document.querySelector("#fecha-tarea").value = tarea.fecha;
-    document.querySelector("#frecuencia-tarea").value = tarea.frecuencia;
 
     document.querySelector("#tituloModalTarea").textContent = "Editar tarea";
 
@@ -63,6 +68,19 @@ export function prepararEdicion(tareaId) {
 
     modal.show();
 }
+
+// * Obtener fecha actual en formato YYYY-MM-DD
+function obtenerFechaActual() {
+    const hoy = new Date();
+
+    const anio = hoy.getFullYear();
+    const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+    const dia = String(hoy.getDate()).padStart(2, "0");
+
+    return `${anio}-${mes}-${dia}`;
+}
+
+// * EVENTOS
 
 // * Se agrega un evento al formulario para capturar los datos y validarlos
 formulario.addEventListener("submit", (evento) => {
@@ -74,17 +92,11 @@ formulario.addEventListener("submit", (evento) => {
         titulo: document.querySelector("#titulo-tarea").value,
         descripcion: document.querySelector("#descripcion-tarea").value,
         categoria: document.querySelector("#categoria-tarea").value,
-        estado: document.querySelector("#estado-tarea").value,
         fecha: document.querySelector("#fecha-tarea").value,
-        frecuencia: document.querySelector("#frecuencia-tarea").value
+        estado: "pendiente",
     };
 
-    // * Se validan los datos
-    const formularioValido = validFormFieldInput(datosTarea);
-
-    if (!formularioValido) {
-        return;
-    }
+    if (!validFormFieldInput(datosTarea)) return;
 
     // * Crear o editar tarea
     if (tareaEnEdicion !== null) {
@@ -101,8 +113,6 @@ formulario.addEventListener("submit", (evento) => {
 
         notificarExito("Tarea actualizada correctamente");
 
-        tareaEnEdicion = null;
-
     } else {
 
         gestor.agregarTarea(datosTarea);
@@ -114,12 +124,8 @@ formulario.addEventListener("submit", (evento) => {
     // * Actualizar las tarjetas
     renderizarTareas();
     renderizarResumenTareas();
-
-    // * Limpiar formulario
-    formulario.reset();
-
-    // * Restaurar título del modal
-    document.querySelector("#tituloModalTarea").textContent = "Nueva tarea";
+    renderizarEstadisticas();
+    renderizarAvanceDiario();
 
     // * Cerrar modal después de guardar correctamente
     bootstrap.Modal.getOrCreateInstance(
@@ -127,3 +133,18 @@ formulario.addEventListener("submit", (evento) => {
     ).hide();
 
 });
+
+// * Limpiar formulario cuando se cierre el modal
+modalElemento.addEventListener("hidden.bs.modal", () => {
+
+    formulario.reset();
+
+    tareaEnEdicion = null;
+
+    document.querySelector("#tituloModalTarea").textContent =
+        "Nueva tarea";
+
+});
+
+// * Impedir seleccionar fechas anteriores a hoy
+fechaInput.min = obtenerFechaActual();

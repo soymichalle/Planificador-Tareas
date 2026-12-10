@@ -2,14 +2,13 @@
 export class Task {
 
     constructor(id, titulo, descripcion, categoria,
-                fecha, frecuencia, estado = "pendiente") {
+                fecha, estado = "pendiente") {
 
         this.id = id;
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.categoria = categoria;
         this.fecha = fecha;
-        this.frecuencia = frecuencia;
         this.estado = estado;
     }
 

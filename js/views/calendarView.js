@@ -1,122 +1,591 @@
-// Temporal mientras veo como hacer la parte de tareas en puntitos de cada dia segun lo hecho en tareas
+ // * Se importan los gestores necesarios
+import { gestor, renderizarTareas, renderizarResumenTareas, renderizarEstadisticas, renderizarAvanceDiario } from "./taskView.js";
 
-// * Se define la fecha que controla los dos calendarios
+import { trackerManager } from "../clases/trackerManager.js";
+import { occurrenceManager } from "../clases/occurrenceManager.js";
+
+// * Se instancian los gestores
+const gestorTrackers = new trackerManager();
+const gestorOcurrencias = new occurrenceManager();
+
+// * Variables del calendario
 let fechaCalendario = new Date();
+let fechaSeleccionada = obtenerFechaLocal(new Date());
 
-// * Función para generar el calendario
-function generarCalendario(contenedor, titulo, fecha) {
+// * Obtener fecha local
+function obtenerFechaLocal(fecha) {
 
-    // * Se obtiene año y mes
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+
+    return `${anio}-${mes}-${dia}`;
+}
+
+// * Escapar texto para evitar insertar HTML del usuario
+function escaparHTML(texto) {
+
+    return String(texto ?? "").replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caracter]);
+}
+
+// * Formatear una fecha para mostrarla
+function formatearFecha(fecha) {
+
+    const fechaLocal = new Date(`${fecha}T00:00:00`);
+
+    return fechaLocal.toLocaleDateString("es-CO", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+// * Generar ocurrencias del mes consultado
+function prepararOcurrenciasMes(fecha) {
+
     const anio = fecha.getFullYear();
     const mes = fecha.getMonth();
 
-    // * Se obtiene fecha actual
-    const hoy = new Date();
+    const fechaDesde = obtenerFechaLocal(
+        new Date(anio, mes, 1)
+    );
 
-    const diaActual = hoy.getDate();
-    const mesActual = hoy.getMonth();
-    const anioActual = hoy.getFullYear();
+    const fechaHasta = obtenerFechaLocal(
+        new Date(anio, mes + 1, 0)
+    );
 
-    // * Primer día del mes
-    const primerDia = new Date(anio, mes, 1).getDay();
+    // * Revisar las pausas de todos los trackers
+    gestorTrackers.obtenerTrackers().forEach(tracker => {
 
-    // * Último día del mes
+        gestorOcurrencias.sincronizarPausas(tracker);
+
+        if (tracker.estado === "activo") {
+
+            gestorOcurrencias.generarOcurrencias(
+                tracker,
+                fechaDesde,
+                fechaHasta
+            );
+        }
+
+    });
+}
+
+// * Obtener actividades de una fecha
+function obtenerActividades(fecha) {
+
+    const tareas = gestor.obtenerTareas().filter(
+        tarea => tarea.fecha === fecha
+    );
+
+    const ocurrencias = gestorOcurrencias.obtenerOcurrenciasPorRango(
+        fecha,
+        fecha
+    );
+
+    return { tareas, ocurrencias };
+}
+
+// * Generar indicadores de actividades
+function generarIndicadores(actividades) {
+
+    const { tareas, ocurrencias } = actividades;
+
+    const indicadores = [];
+
+    tareas.slice(0, 3).forEach(tarea => {
+
+        indicadores.push(`
+            <span
+                class="indicador-dia indicador-tarea ${tarea.estado === "completada" ? "completada" : ""}"
+                title="Tarea: ${escaparHTML(tarea.titulo)}">
+            </span>
+        `);
+
+    });
+
+    ocurrencias.slice(0, 3).forEach(item => {
+
+        indicadores.push(`
+            <span
+                class="indicador-dia indicador-tracker ${item.estado}"
+                title="Actividad recurrente">
+            </span>
+        `);
+
+    });
+
+    const total = tareas.length + ocurrencias.length;
+    const adicionales = total - indicadores.length;
+
+    return `
+        <div class="indicadores-calendario">
+            ${indicadores.join("")}
+            ${adicionales > 0 ? `<small>+${adicionales}</small>` : ""}
+        </div>
+    `;
+}
+
+// * Generar calendario
+function generarCalendario(contenedor, titulo, fecha) {
+
+    if (!contenedor || !titulo) return;
+
+    const anio = fecha.getFullYear();
+    const mes = fecha.getMonth();
+
+    const hoy = obtenerFechaLocal(new Date());
+
+    const primerDia = new Date(anio, mes, 1);
     const ultimoDia = new Date(anio, mes + 1, 0).getDate();
 
-    // * Se ajusta semana para comenzar el lunes
-    const espacios = (primerDia + 6) % 7;
+    const espacios = (primerDia.getDay() + 6) % 7;
 
-    // * Se actualiza título del calendario
     titulo.textContent = fecha.toLocaleDateString("es-CO", {
         month: "long",
         year: "numeric"
     });
 
-    // * Se limpia calendario
-    contenedor.innerHTML = "";
+    const contenido = [];
 
-    // * Se generan los días de la semana
     const diasSemana = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
 
     diasSemana.forEach(dia => {
-        contenedor.innerHTML += `
+
+        contenido.push(`
             <div class="dia-semana">${dia}</div>
-        `;
+        `);
+
     });
 
-    // * Se genera espacios
     for (let i = 0; i < espacios; i++) {
-        contenedor.innerHTML += `
+
+        contenido.push(`
             <div class="dia-vacio"></div>
-        `;
+        `);
+
     }
 
-    // * Se generan los números del mes
     for (let dia = 1; dia <= ultimoDia; dia++) {
 
-        // * Se comprueba si el día corresponde a hoy
-        const esHoy =
-            dia === diaActual &&
-            mes === mesActual &&
-            anio === anioActual;
+        const fechaDia = obtenerFechaLocal(
+            new Date(anio, mes, dia)
+        );
 
-        contenedor.innerHTML += `
-            <div class="dia ${esHoy ? "dia-actual" : ""}">
-                ${dia}
-            </div>
-        `;
+        const actividades = obtenerActividades(fechaDia);
+
+        const esHoy = fechaDia === hoy;
+        const seleccionado = fechaDia === fechaSeleccionada;
+
+        const tieneActividades =
+            actividades.tareas.length > 0 ||
+            actividades.ocurrencias.length > 0;
+
+        contenido.push(`
+            <button
+                type="button"
+                class="dia
+                    ${esHoy ? "dia-actual" : ""}
+                    ${seleccionado ? "dia-seleccionado" : ""}
+                    ${tieneActividades ? "dia-con-actividades" : ""}"
+                data-fecha="${fechaDia}"
+                aria-pressed="${seleccionado}"
+                aria-label="${fechaDia}, ${actividades.tareas.length} tareas y ${actividades.ocurrencias.length} ocurrencias">
+
+                <span class="numero-dia">${dia}</span>
+
+                ${generarIndicadores(actividades)}
+
+            </button>
+        `);
+
     }
+
+    contenedor.innerHTML = contenido.join("");
 }
 
-// * Function para actualizar ambos calendarios al cambiar de mes
-function actualizarCalendarios() {
+// * Mostrar detalle de las actividades del día
+function renderizarDetalleDia(fecha) {
 
-    // * Calendario pequeño de Inicio
+    const contenedor = document.getElementById("detalle-dia");
+
+    if (!contenedor) return;
+
+    const { tareas, ocurrencias } = obtenerActividades(fecha);
+
+    const trackerDeOcurrencia = id =>
+        gestorTrackers.obtenerTrackerPorId(id);
+
+    let contenido = `
+        <div class="detalle-dia-encabezado">
+            <div>
+                <h2>Actividades del día</h2>
+                <p>${escaparHTML(formatearFecha(fecha))}</p>
+            </div>
+            <span class="badge rounded-pill text-bg-secondary">
+                ${tareas.length + ocurrencias.length} actividades
+            </span>
+        </div>
+    `;
+
+    if (tareas.length === 0 && ocurrencias.length === 0) {
+
+        contenido += `
+            <div class="text-center py-4">
+                <span class="material-symbols-outlined icono-vacio">
+                    event_available
+                </span>
+                <h5>Un día tranquilo ♡</h5>
+                <p>No tienes actividades programadas para esta fecha.</p>
+            </div>
+        `;
+
+        contenedor.innerHTML = contenido;
+        return;
+    }
+
+    // * Mostrar tareas individuales
+    if (tareas.length > 0) {
+
+        contenido += `
+            <h3 class="titulo-tipo-actividad">Tareas individuales</h3>
+            <div class="lista-actividades">
+        `;
+
+        tareas.forEach(tarea => {
+
+            const estado = tarea.estado === "completada"
+                ? "Completada"
+                : tarea.estaVencida()
+                    ? "Vencida"
+                    : "Pendiente";
+
+            const claseEstado = tarea.estado === "completada"
+                ? "success"
+                : tarea.estaVencida()
+                    ? "danger"
+                    : "warning";
+
+            const boton = tarea.estado === "completada"
+                ? "Deshacer"
+                : "Completar";
+
+            contenido += `
+                <article class="actividad-calendario">
+
+                    <div class="actividad-calendario-info">
+
+                        <span class="badge text-bg-${claseEstado}">
+                            ${estado}
+                        </span>
+
+                        <h4>${escaparHTML(tarea.titulo)}</h4>
+
+                        <p>${escaparHTML(tarea.descripcion)}</p>
+
+                        <small>
+                            ${escaparHTML(tarea.categoria)}
+                        </small>
+
+                    </div>
+
+                    <div class="actividad-calendario-acciones">
+
+                        <button
+                            type="button"
+                            class="boton-rosa"
+                            data-accion="completar-tarea"
+                            data-id="${tarea.id}">
+                            ${boton}
+                        </button>
+
+                    </div>
+
+                </article>
+            `;
+
+        });
+
+        contenido += `</div>`;
+    }
+
+    // * Mostrar ocurrencias de trackers
+    if (ocurrencias.length > 0) {
+
+        contenido += `
+            <h3 class="titulo-tipo-actividad">Actividades recurrentes</h3>
+            <div class="lista-actividades">
+        `;
+
+        ocurrencias.forEach(item => {
+
+            const tracker = trackerDeOcurrencia(item.trackerId);
+
+            const titulo = tracker
+                ? tracker.titulo
+                : "Tracker no disponible";
+
+            const estado = {
+                pendiente: "Pendiente",
+                completada: "Completada",
+                suspendida: "Suspendida"
+            }[item.estado] ?? item.estado;
+
+            const claseEstado = {
+                pendiente: "warning",
+                completada: "success",
+                suspendida: "secondary"
+            }[item.estado] ?? "secondary";
+
+            const fechaEfectiva = item.obtenerFechaEfectiva();
+
+            contenido += `
+                <article class="actividad-calendario">
+
+                    <div class="actividad-calendario-info">
+
+                        <span class="badge text-bg-${claseEstado}">
+                            ${estado}
+                        </span>
+
+                        <h4>${escaparHTML(titulo)}</h4>
+
+                        <p>Actividad recurrente</p>
+
+                        ${
+                            item.fechaReprogramada
+                                ? `<small>Programada originalmente: ${escaparHTML(item.fechaProgramada)}</small>`
+                                : ""
+                        }
+
+                    </div>
+
+                    <div class="actividad-calendario-acciones">
+
+                        ${
+                            item.estado === "pendiente"
+                                ? `
+                                    <button
+                                        type="button"
+                                        class="boton-rosa"
+                                        data-accion="completar-ocurrencia"
+                                        data-id="${item.id}">
+                                        Completar
+                                    </button>
+
+                                    <div class="reprogramar-actividad">
+
+                                        <input
+                                            type="date"
+                                            class="form-control"
+                                            value="${fechaEfectiva}"
+                                            data-fecha-ocurrencia="${item.id}"
+                                            aria-label="Nueva fecha">
+
+                                        <button
+                                            type="button"
+                                            class="boton-beige"
+                                            data-accion="reprogramar-ocurrencia"
+                                            data-id="${item.id}">
+                                            Reprogramar
+                                        </button>
+
+                                    </div>
+                                `
+                                : ""
+                        }
+
+                        ${
+                            item.estado === "completada"
+                                ? `
+                                    <button
+                                        type="button"
+                                        class="boton-beige"
+                                        data-accion="deshacer-ocurrencia"
+                                        data-id="${item.id}">
+                                        Deshacer cumplimiento
+                                    </button>
+                                `
+                                : ""
+                        }
+
+                        ${
+                            item.estado === "suspendida"
+                                ? `<small>Esta ocurrencia se conserva en el historial.</small>`
+                                : ""
+                        }
+
+                    </div>
+
+                </article>
+            `;
+
+        });
+
+        contenido += `</div>`;
+    }
+
+    contenido += `<p id="feedback-detalle" role="status"></p>`;
+
+    contenedor.innerHTML = contenido;
+}
+
+// * Actualizar los dos calendarios y el detalle
+export function actualizarVistaCalendario() {
+
+    prepararOcurrenciasMes(fechaCalendario);
+
     generarCalendario(
         document.getElementById("calendario-mini"),
         document.getElementById("mes-actual-mini"),
         fechaCalendario
     );
 
-    // * Calendario de la sección independiente
     generarCalendario(
         document.getElementById("calendario-grid"),
         document.getElementById("mes-actual"),
         fechaCalendario
     );
+
+    renderizarDetalleDia(fechaSeleccionada);
 }
 
-// * Funcion para retroceder un mes
-function mesAnterior() {
+// * Seleccionar un día del calendario principal
+document.getElementById("calendario-grid")
+    ?.addEventListener("click", event => {
+
+        const dia = event.target.closest("[data-fecha]");
+
+        if (!dia) return;
+
+        fechaSeleccionada = dia.dataset.fecha;
+
+        actualizarVistaCalendario();
+
+    });
+
+// * Administrar actividades desde el detalle
+document.getElementById("detalle-dia")
+    ?.addEventListener("click", event => {
+
+        const boton = event.target.closest("[data-accion]");
+
+        if (!boton) return;
+
+        const id = Number(boton.dataset.id);
+        const accion = boton.dataset.accion;
+
+        let resultado = false;
+
+        switch (accion) {
+
+            case "completar-tarea":
+
+                resultado = gestor.completarTarea(id);
+
+                if (resultado) {
+                    renderizarTareas();
+                    renderizarResumenTareas();
+                    renderizarEstadisticas();
+                    renderizarAvanceDiario();
+                }
+
+                break;
+
+            case "completar-ocurrencia":
+
+                resultado = gestorOcurrencias.completarOcurrencia(id);
+
+                break;
+
+            case "deshacer-ocurrencia":
+
+                resultado = gestorOcurrencias.deshacerCumplimiento(id);
+
+                break;
+
+            case "reprogramar-ocurrencia": {
+
+                const input = document.querySelector(
+                    `[data-fecha-ocurrencia="${id}"]`
+                );
+
+                if (!input || !input.value) {
+                    resultado = false;
+                    break;
+                }
+
+                resultado = gestorOcurrencias.reprogramarOcurrencia(
+                    id,
+                    input.value
+                );
+
+                break;
+            }
+
+        }
+
+        if (!resultado) {
+
+            const feedback = document.getElementById("feedback-detalle");
+
+            if (feedback) {
+                feedback.textContent =
+                    "No fue posible realizar la acción. Verifica los datos e inténtalo nuevamente.";
+            }
+
+            return;
+        }
+
+        actualizarVistaCalendario();
+
+    });
+
+// * Navegación entre meses
+function cambiarMes(cantidad) {
 
     fechaCalendario.setDate(1);
-    fechaCalendario.setMonth(fechaCalendario.getMonth() - 1);
+    fechaCalendario.setMonth(
+        fechaCalendario.getMonth() + cantidad
+    );
 
-    actualizarCalendarios();
+    // * Seleccionar el primer día del nuevo mes
+    fechaSeleccionada = obtenerFechaLocal(
+        new Date(
+            fechaCalendario.getFullYear(),
+            fechaCalendario.getMonth(),
+            1
+        )
+    );
+
+    actualizarVistaCalendario();
 }
 
-// * Función para avanzar un mes
-function mesSiguiente() {
-
-    fechaCalendario.setDate(1);
-    fechaCalendario.setMonth(fechaCalendario.getMonth() + 1);
-
-    actualizarCalendarios();
-}
-
-// * Botones del calendario pequeño
+// * Botones de navegación
 document.getElementById("mes-anterior-mini")
-    .addEventListener("click", mesAnterior);
+    ?.addEventListener("click", () => cambiarMes(-1));
 
 document.getElementById("mes-siguiente-mini")
-    .addEventListener("click", mesSiguiente);
+    ?.addEventListener("click", () => cambiarMes(1));
 
-// * Botones del calendario grande
 document.getElementById("mes-anterior")
-    .addEventListener("click", mesAnterior);
+    ?.addEventListener("click", () => cambiarMes(-1));
 
 document.getElementById("mes-siguiente")
-    .addEventListener("click", mesSiguiente);
+    ?.addEventListener("click", () => cambiarMes(1));
 
-// * Se inicia el calendario
-actualizarCalendarios();
+// * Escuchar cambios realizados desde otros módulos
+document.addEventListener(
+    "actividades:actualizadas",
+    actualizarVistaCalendario
+);
+
+// * Primera renderización
+actualizarVistaCalendario();
