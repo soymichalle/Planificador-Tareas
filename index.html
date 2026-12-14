@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Planificador Web</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Jomhuria&display=swap" rel="stylesheet">
+
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
@@ -28,10 +33,9 @@
             <!-- LO AÑADÍ DE MÁS A LA PLANTILLA PORQUE A ESTA HORA QUEDE PROCESANDO, NO SABIA YA QUE ESTABA HACIENDO -->
             <!-- MEJOR ME VOY A HACER LA MIMICION -->
             <div class="col-12 col-md-2">
-                <div class="contenedor">
-                    <div class="identidad-proyecto d-flex align-items-center gap-2">
+                <div class="contenedor contenedor-planificador">
+                    <div class="identidad-proyecto">
 
-                        <div class="row px-4">
                             <div class="col-12 col-sm-2">
                                 <span class="material-symbols-outlined">
                                     calendar_month
@@ -42,8 +46,6 @@
                             </div>
 
                         </div>
-
-                    </div>
                 </div>
             </div>
 
@@ -77,11 +79,11 @@
                         </span>
 
                         <div class="flex-grow-1">
-                            <p class="mb-0">Hola, Pepita</p>
+                            <p class="mb-0">Hola 🤓</p>
                             <small>¡Nos alegra tenerte de vuelta!</small>
                         </div>
 
-                        <button type="button" class="boton-rosa" id="boton-tema">
+                        <button type="button" class="btn boton-rosa" id="boton-tema">
                             <span class="material-symbols-outlined" id="icono-tema">
                                 brightness_4
                             </span>
@@ -149,13 +151,16 @@
 
                     <!-- REPRODUCTOR SPOTIFY -->
                     <div class="col-12 col-md-4">
-                        <div class="reproductor h-100">
+                        <div class="contenedor reproductor h-100">
 
                             <iframe data-testid="embed-iframe" style="border-radius:12px"
                                 src="https://open.spotify.com/embed/playlist/6NumvpVG48KQqEv9wkJFYa?utm_source=generator&theme=0&si=8d6d9e52d7624711"
                                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                                 loading="lazy"></iframe>
 
+                                <span class="form-text justify-content-center text-center mt-2 ">
+                                    Recuerda tener iniciada tu sesión para usarlo
+                                </span>
                         </div>
                     </div>
 
@@ -206,7 +211,7 @@
 
                     <!-- RESUMEN DE TAREAS PENDIENTES -->
                     <div class="col-12 col-md-8">
-                        <div class="contenedor h-100">
+                        <div class="contenedor contenedor-resumen h-100">
                             <div class="m-2">
 
                                 <h1>Resumen de Tareas Pendientes</h1>
@@ -214,30 +219,15 @@
                                 <!-- FILTROS -->
                                 <div class="d-flex flex-wrap gap-4 mb-3">
 
-                                    <!-- <div class="d-flex align-items-center gap-2">
-                                        <input type="radio" id="diaria" name="frecuencia" class="radio-personalizado">
-                                        <label for="diaria">DIARIA</label>
-                                    </div>
-
-                                    <div class="d-flex align-items-center gap-2">
-                                        <input type="radio" id="semanal" name="frecuencia" class="radio-personalizado">
-                                        <label for="semanal">SEMANAL</label>
-                                    </div>
-
-                                    <div class="d-flex align-items-center gap-2">
-                                        <input type="radio" id="mensual" name="frecuencia" class="radio-personalizado">
-                                        <label for="mensual">MENSUAL</label>
-                                    </div> -->
-
                                     <div class="d-flex align-items-right gap-2">
-                                        <a class="boton-rosa" href="#tareas">
+                                        <a class="btn boton-rosa" href="#tareas">
                                             <span class="material-symbols-outlined">list</span>
                                             Ver listado completo
                                         </a>
                                     </div>
 
                                     <div class="d-flex align-items-right gap-2">
-                                        <button type="button" class=" col-12 boton-rosa" data-bs-toggle="modal"
+                                        <button type="button" class="btn boton-rosa" data-bs-toggle="modal"
                                             data-bs-target="#modalNuevaTarea">
                                             <span class="material-symbols-outlined">add_circle</span>
                                             Añadir nueva tarea
@@ -246,16 +236,14 @@
                                 </div>
 
                                 <!-- CONTENIDO -->
-                                <div class="row g-3">
 
-                                    <div class="col-12 col-md-12">
-                                        <div class="contenedor h-100">
+                                <div class="col-12 col-md-12">
+                                    <div class="contenedor contenedor-scroll h-100">
 
-                                            <div id="resumen-tareas" class="row g-3">
-                                                <!-- LISTADO DE TAREAS DESDE EL JS-->
-                                            </div>
-
+                                        <div id="resumen-tareas" class="contenedor-scroll resumen-tareas row g-3">
+                                            <!-- LISTADO DE TAREAS DESDE EL JS-->
                                         </div>
+
                                     </div>
                                 </div>
                             </div>
@@ -268,7 +256,7 @@
 
                             <div class="calendario-encabezado">
 
-                                <button type="button" class="boton-beige" id="mes-anterior-mini">
+                                <button type="button" class="btn boton-beige" id="mes-anterior-mini">
                                     <span class="material-symbols-outlined">
                                         chevron_left
                                     </span>
@@ -276,7 +264,7 @@
 
                                 <h2 id="mes-actual-mini">Noviembre 2026</h2>
 
-                                <button type="button" class="boton-rosa" id="mes-siguiente-mini">
+                                <button type="button" class="btn boton-rosa" id="mes-siguiente-mini">
                                     <span class="material-symbols-outlined">
                                         chevron_right
                                     </span>
@@ -301,24 +289,24 @@
 
                     <div class="py-1">
 
-                        <div class="row g-3">
+                        <div class="row g-3 d-flex justify-content-center text-center">
 
                             <div class="col-12 col-md-4">
                                 <div class="contenedor">
-                                    <span id="total-completadas">0</span>
-                                    <p>TAREAS COMPLETADAS</p>
+                                    <span class="form-label" id="total-completadas">0</span>
+                                    <p class="form-label">COMPLETADAS</p>
                                 </div>
                             </div>
                             <div class="col-12 col-md-4">
                                 <div class="contenedor">
-                                    <span id="total-pendientes">0</span>
-                                    <p>TAREAS PENDIENTES</p>
+                                    <span class="form-label" id="total-pendientes">0</span>
+                                    <p class="form-label">PENDIENTES</p>
                                 </div>
                             </div>
                             <div class="col-12 col-md-4">
                                 <div class="contenedor">
-                                    <span id="total-vencidas">0</span>
-                                    <p>TAREAS VENCIDAS</p>
+                                    <span class="form-label" id="total-vencidas">0</span>
+                                    <p class="form-label">VENCIDAS</p>
                                 </div>
                             </div>
                         </div>
@@ -326,32 +314,14 @@
 
                     <div class="row align-items-center g-3 py-3">
                         <div class="col-12 col-md-8">
-                            <p class="mb-0">
+                            <p class="mb-0 form-label">
                                 Administra tus actividades y pendientes individuales.
                             </p>
-                            <!-- <div class="d-flex gap-2 px-2" id="filtroFrecuencia">
 
-                                <button type="button" class="boton-rosa btn-todas">
-                                    Todas
-                                </button>
-
-                                <button type="button" class="boton-beige btn-dia">
-                                    Diarias
-                                </button>
-
-                                <button type="button" class="boton-beige btn-semana">
-                                    Semanales
-                                </button>
-
-                                <button type="button" class="boton-beige btn-mes">
-                                    Mensuales
-                                </button>
-
-                            </div> -->
                         </div>
                         <div class="col-12 col-md-4">
 
-                            <button type="button" class=" col-12 boton-rosa" data-bs-toggle="modal"
+                            <button type="button" class="btn boton-rosa" data-bs-toggle="modal"
                                 data-bs-target="#modalNuevaTarea">
                                 <span class="material-symbols-outlined">add_circle</span>
                                 Añadir nueva tarea
@@ -373,7 +343,7 @@
 
                     <div class="calendario-encabezado">
 
-                        <button id="mes-anterior" class="boton-beige" type="button">
+                        <button id="mes-anterior" class="btn boton-beige" type="button">
                             <span class="material-symbols-outlined">
                                 chevron_left
                             </span>
@@ -381,7 +351,7 @@
 
                         <h2 id="mes-actual">Noviembre 2026</h2>
 
-                        <button id="mes-siguiente" class="boton-beige" type="button">
+                        <button id="mes-siguiente" class="btn boton-beige" type="button">
                             <span class="material-symbols-outlined">
                                 chevron_right
                             </span>
@@ -433,38 +403,196 @@
 
                 <div class="modal-body">
 
+
                     <form id="formulario-tarea" novalidate>
 
-                        <div class="mb-2">
-                            <input type="text" class="form-control" id="titulo-tarea" placeholder="Nombre de la tarea"
-                                required>
+                        <!-- TIPO DE TAREA -->
+                        <span class="form-label">
+                            Selecciona el tipo de tarea que quieres crear:
+                        </span>
+
+                        <input type="hidden" id="tipo-actividad" value="tarea">
+
+                        <div class="row g-2 mb-3 mt-3">
+
+                            <!-- TAREA ÚNICA -->
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="tipoActividad" id="tipo-tarea" value="tarea"
+                                    checked>
+
+                                <label class="tipo-tarea-card" for="tipo-tarea">
+                                    <span class="material-symbols-outlined">
+                                        event_available
+                                    </span>
+                                    <strong>Tarea Única</strong>
+                                    <small>Se realiza una sola vez</small>
+                                </label>
+                            </div>
+
+                            <!-- TAREA REPETITIVA -->
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="tipoActividad" id="tipo-tracker"
+                                    value="tracker">
+
+                                <label class="tipo-tarea-card" for="tipo-tracker">
+                                    <span class="material-symbols-outlined">
+                                        repeat
+                                    </span>
+                                    <strong>Tarea Repetitiva</strong>
+                                    <small>Se realiza varias veces</small>
+                                </label>
+                            </div>
+
                         </div>
 
-                        <div class="mb-2">
-                            <textarea class="form-control" id="descripcion-tarea" rows="2"
-                                placeholder="Descripción"></textarea>
+                        <span class="form-label mb-3 mt -3">
+                            Completa los campos según el tipo de tarea que hayas seleccionado:
+                        </span>
+
+                        <!-- INFORMACIÓN GENERAL -->
+                        <div id="campos-tarea">
+
+                            <div class="mb-2">
+                                <input type="text" class="form-control" id="titulo-tarea"
+                                    placeholder="Nombre de la tarea" required>
+                            </div>
+
+                            <div class="mb-2">
+                                <textarea class="form-control" id="descripcion-tarea" rows="2"
+                                    placeholder="Descripción"></textarea>
+                            </div>
+
+                            <div class="mb-2">
+                                <select class="form-select" id="categoria-tarea" required>
+                                    <option value="">Categoría</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="fecha-tarea" class="form-label">
+                                    Fecha de inicio
+                                </label>
+
+                                <input type="date" class="form-control" min="" id="fecha-tarea" required>
+                            </div>
+
                         </div>
 
-                        <div class="mb-2">
-                            <select class="form-select" id="categoria-tarea" required>
-                                <option value="">Categoría</option>
-                            </select>
-                        </div>
+                        <!-- CONFIGURACIÓN DE RECURRENCIA -->
+                        <div id="campos-tracker" class="d-none">
 
-                        <div class="mb-2">
-                            <input type="date" class="form-control" min="" id="fecha-tarea" required>
-                        </div>
+                            <!-- FECHA DE INICIO -->
+                            <input type="hidden" id="fecha-inicio-tracker">
 
+                            <!-- FRECUENCIA -->
+                            <div class="mb-2">
+                                <label for="frecuencia-tracker" class="form-label">
+                                    ¿Cada cuánto se repite?
+                                </label>
+
+                                <select class="form-select" id="frecuencia-tracker">
+                                    <option value="">Seleccionar frecuencia</option>
+                                    <option value="diaria">Diariamente</option>
+                                    <option value="semanal">Semanalmente</option>
+                                    <option value="mensual">Mensualmente</option>
+                                </select>
+                            </div>
+
+                            <!-- INTERVALO -->
+                            <div class="mb-3">
+                                <label for="intervalo-tracker" class="form-label">
+                                    Repetir cada
+                                </label>
+
+                                <input type="number" class="form-control" id="intervalo-tracker" min="1" value="1">
+                            </div>
+
+                            <!-- DÍAS DE LA SEMANA -->
+                            <div id="dias-semana-tracker" class="mb-3 d-none">
+
+                                <label class="form-label">
+                                    Días de la semana
+                                </label>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <label>
+                                        <input type="checkbox" name="diasSemana" value="1">
+                                        Lun
+                                    </label>
+
+                                    <label>
+                                        <input type="checkbox" name="diasSemana" value="2">
+                                        Mar
+                                    </label>
+
+                                    <label>
+                                        <input type="checkbox" name="diasSemana" value="3">
+                                        Mié
+                                    </label>
+
+                                    <label>
+                                        <input type="checkbox" name="diasSemana" value="4">
+                                        Jue
+                                    </label>
+
+                                    <label>
+                                        <input type="checkbox" name="diasSemana" value="5">
+                                        Vie
+                                    </label>
+
+                                    <label>
+                                        <input type="checkbox" name="diasSemana" value="6">
+                                        Sáb
+                                    </label>
+
+                                    <label>
+                                        <input type="checkbox" name="diasSemana" value="0">
+                                        Dom
+                                    </label>
+
+                                </div>
+                            </div>
+
+                            <!-- DÍA DEL MES -->
+                            <div id="dia-mes-tracker" class="mb-3 d-none">
+
+                                <label for="dia-mes" class="form-label">
+                                    Día del mes
+                                </label>
+
+                                <input type="number" class="form-control" id="dia-mes" min="1" max="31">
+
+                                <small class="text-muted">
+                                    Si el mes no tiene ese día, se utilizará su último día.
+                                </small>
+
+                            </div>
+
+                            <!-- FECHA DE FINALIZACIÓN -->
+                            <div class="mb-2">
+
+                                <label for="fecha-fin-tracker" class="form-label">
+                                    ¿Hasta cuándo se repite?
+                                </label>
+
+                                <input type="date" class="form-control" id="fecha-fin-tracker" min="">
+
+                                <small class="form-label italic">
+                                    Déjalo vacío si no deseas establecer una fecha de finalización.
+                                </small>
+
+                            </div>
+                        </div>
                     </form>
-
                 </div>
 
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="boton-beige" data-bs-dismiss="modal">
+                    <button type="button" class="btn boton-beige" data-bs-dismiss="modal">
                         Cancelar
                     </button>
 
-                    <button type="submit" form="formulario-tarea" class="boton-rosa">
+                    <button type="submit" form="formulario-tarea" class="btn boton-rosa">
                         Guardar
                     </button>
                 </div>

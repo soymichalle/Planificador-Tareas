@@ -52,12 +52,17 @@ export class taskManager {
     // * Se crea el método para eliminar una tarea del gestor
     eliminarTarea(tareaId) {
 
+        const existe = this.obtenerTareaPorId(tareaId);
+
+        if (!existe) return false;
+
         this.tareas = this.tareas.filter(
             tarea => tarea.id !== tareaId
         );
 
         this.guardarTareas();
 
+        return true;
     }
 
     // * Se crea el método para completar una tarea del gestor
@@ -82,9 +87,7 @@ export class taskManager {
 
         const tarea = this.obtenerTareaPorId(tareaId);
 
-        if (!tarea) {
-            return false;
-        }
+        if (!tarea) return false;
 
         tarea.titulo = nuevosDatos.titulo;
         tarea.descripcion = nuevosDatos.descripcion;

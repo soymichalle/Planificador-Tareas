@@ -15,16 +15,15 @@
 
     /* * FUENTES */
     --Font-title: 'Jomhuria', serif;
-    --Font-subtitle: 'Kokoro', sans-serif;
     --Font-body: 'Montserrat Alternates', sans-serif;
 }
 
 /* PALETA PARA MODO OSCURO */
 body.modo-oscuro {
-    --Dark-green: #9fbc65;
-    --Moss-green: #0d231a;
-    --Beige: #041c13c9;
-    --Rosy-brown: #ebb5ad;
+    --Dark-green: #C5D99A;
+    --Moss-green: #839958;
+    --Beige: #456135;
+    --Rosy-brown: #F7F4D5;
 }
 
 /* * ICONOS*/
@@ -53,7 +52,7 @@ body {
     flex-direction: column;
 
     padding: 0.5rem;
-    font-family: var(--Font-subtitle);
+    font-family: var(--Font-body);
     color: var(--Rosy-brown);
 }
 
@@ -180,7 +179,100 @@ input {
     box-shadow: 0 0.3125rem 1.125rem rgba(0, 0, 0, 0.15);
 
     position: relative;
+
+    min-width: 0;
+    min-height: 0;
+    max-width: 110rem;
+    max-height: 35rem;
+
+    /* SCROLL AUTOMÁTICO */
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    /* APARIENCIA DEL SCROLL */
+    scrollbar-width: thin;
+    scrollbar-color: var(--Rosy-brown) transparent;
+}
+
+.contenedor-scroll {
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--Rosy-brown) transparent;
+}
+
+.contenedor-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.contenedor-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--Rosy-brown);
+    border-radius: 10px;
+}
+
+.contenedor-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.contenedor-resumen {
+    max-height: 21.5rem;
+}
+
+
+.contenedor-planificador {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     overflow: hidden;
+}
+
+.identidad-proyecto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+
+    width: 100%;
+    min-width: 0;
+    padding: .5rem;
+
+    text-align: center;
+}
+
+.identidad-proyecto .material-symbols-outlined {
+    flex-shrink: 0;
+    font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+}
+
+.identidad-proyecto h3 {
+    margin: 0;
+    min-width: 0;
+    font-family: var(--Font-title);
+    line-height: 1;
+    overflow-wrap: break-word;
+}
+
+/* * ESTRUCTURA DE VISTAS */
+.vista {
+    display: none;
+    min-width: 0;
+    min-height: 0;
+}
+
+.vista.activa {
+    display: block;
+    min-width: 0;
+}
+
+.dashboard-layout>* {
+    min-width: 0;
 }
 
 /* * BOTONES */
@@ -206,9 +298,19 @@ input {
     color: var(--Beige);
 }
 
+body.boton-rojo.modo-oscuro {
+    background-color: rgb(230, 76, 76);
+    color: var(--Rosy-brown);
+}
+
 .boton-beige {
     background-color: var(--Beige);
     color: var(--Rosy-brown);
+}
+
+body.boton-beige.modo-oscuro {
+    background-color: var(--dark-green);
+    color: var(--Beige);
 }
 
 .boton-rosa:hover,
@@ -219,6 +321,11 @@ input {
 
 .form-control {
     border-radius: 1.25rem;
+}
+
+.form-label {
+    font-family: var(--Font-body);
+    color: var(--Dark-green);
 }
 
 .boton-rosa .icono {
@@ -329,13 +436,18 @@ ul {
 /* * REPRODUCTOR SPOTIFY */
 .reproductor {
     width: 100%;
-    flex: 1;
+    height: 100%;
+    min-height: 0;
 
     display: flex;
-    min-height: 0;
+    flex-direction: column;
+
+    padding: 0.625rem;
 }
 
 .reproductor iframe {
+    display: block;
+
     width: 100%;
     height: 100%;
 
@@ -579,20 +691,6 @@ ul {
     transition: transform 0.3s ease;
 }
 
-.card.contenedor:hover {
-    transform: translateY(-4px);
-}
-
-.card.contenedor .card-title {
-    font-family: var(--Font-body);
-    font-weight: 700;
-    color: var(--Dark-green);
-}
-
-.card.contenedor .card-text {
-    color: var(--Midnight-green);
-}
-
 /* * TAREAS */
 .tarea-completada {
     opacity: 0.9;
@@ -620,6 +718,17 @@ ul {
 }
 
 /* * MODAL */
+#modalNuevaTarea {
+    max-width: 110rem;
+    max-height: 100vh;
+}
+
+#modalNuevaTarea .modal-dialog,
+#modalNuevaTarea>div {
+    width: 50%;
+    max-width: 100%;
+}
+
 .modal-content .modal-title {
     font-family: var(--Font-title);
     font-size: 3rem;
@@ -844,4 +953,37 @@ ul {
 .form-select::placeholder {
     color: var(--Beige);
     opacity: 0.7;
+}
+
+
+/* SELECCIÓN DEL TIPO DE TAREA */
+.tipo-tarea-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 1rem 0.5rem;
+    border: 1px solid var(--Moss-green);
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.tipo-tarea-card .material-symbols-outlined {
+    font-size: 1.8rem;
+}
+
+.tipo-tarea-card small {
+    opacity: 0.75;
+}
+
+.btn-check:checked+.tipo-tarea-card {
+    border: 2px solid var(--Dark-green);
+    background-color: var(--Beige);
+}
+
+.tipo-tarea-card:hover {
+    transform: translateY(-2px);
 }

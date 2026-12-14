@@ -1,5 +1,6 @@
 // * Se importan las clases y módulos necesarios
-import { gestor, renderizarTareas, renderizarResumenTareas, renderizarEstadisticas, renderizarAvanceDiario } from "./views/taskView.js";
+import { notificarError, notificarExito, confirmarAccion } from "./alertas.js";
+import { gestor, gestorOcurrencias, actualizarVistasActividades } from "./views/taskView.js";
 import "./views/calendarView.js"
 import { prepararEdicion } from "./taskNew.js";
 import { obtenerFraseDelDia } from "./views/phraseView.js";
@@ -130,20 +131,39 @@ function seleccionarTarea(tareaId) {
 window.addEventListener("hashchange", navegar);
 
 // * Evento para gestionar las cards de tareas
-contenedorTareas.addEventListener("click", (event) => {
+contenedorTareas.addEventListener("click", async (event) => {
+
+    let huboCambio = false;
 
     // * Marcar y desmarcar tarea
     const botonCompletar = event.target.closest(".boton-completar");
 
     if (botonCompletar) {
 
-        const tareaId = Number(botonCompletar.dataset.id);
+        const actividadId = Number(botonCompletar.dataset.id);
+        const tipoActividad = botonCompletar.dataset.tipo;
 
-        gestor.completarTarea(tareaId);
+        if (tipoActividad === "tarea") {
 
-        renderizarTareas();
-        renderizarResumenTareas();
-        renderizarEstadisticas();
+            huboCambio = gestor.completarTarea(actividadId);
+
+        } else if (tipoActividad === "ocurrencia") {
+
+            const ocurrencia = gestorOcurrencias.obtenerOcurrenciaPorId(
+                actividadId
+            );
+
+            if (ocurrencia?.estado === "completada") {
+
+                huboCambio = gestorOcurrencias.deshacerCumplimiento(actividadId);
+
+            } else {
+
+                huboCambio = gestorOcurrencias.completarOcurrencia(actividadId);
+
+            }
+
+        }
 
     }
 
@@ -152,27 +172,79 @@ contenedorTareas.addEventListener("click", (event) => {
 
     if (botonEditar) {
 
-        const tareaId = Number(botonEditar.dataset.id);
+        const actividadId = Number(botonEditar.dataset.id);
+        const tipoActividad = botonEditar.dataset.tipo;
 
-        prepararEdicion(tareaId);
+        if (tipoActividad === "tarea") {
+
+            prepararEdicion(actividadId);
+
+        } else if (tipoActividad === "ocurrencia") {
+
+            notificarError(
+                "La edición individual de ocurrencias estará disponible en la siguiente etapa."
+            );
+
+        }
 
         return;
     }
 
-    // * Eliminar tarea
-    if (event.target.classList.contains("boton-rojo")) {
+    // * Eliminar actividad
+    const botonEliminar = event.target.closest(".boton-rojo");
 
-        const botonEliminar = event.target.closest(".boton-rojo");
+    if (botonEliminar) {
 
-        if (botonEliminar) {
-            const tareaId = Number(event.target.dataset.id);
-            gestor.eliminarTarea(tareaId);
+        const actividadId = Number(botonEliminar.dataset.id);
+        const tipoActividad = botonEliminar.dataset.tipo;
+
+        if (tipoActividad === "tarea") {
+
+            const confirmacion = await confirmarAccion(
+                "¿Eliminar tarea?",
+                "Esta acción no se puede deshacer."
+            );
+
+            if (!confirmacion.isConfirmed) return;
+
+            const eliminada = gestor.eliminarTarea(actividadId);
+
+            if (!eliminada) {
+                notificarError("No fue posible eliminar la tarea.");
+                return;
+            }
+
+            notificarExito("Tarea eliminada correctamente.");
+            huboCambio = true;
+
+        } else if (tipoActividad === "ocurrencia") {
+
+            const confirmacion = await confirmarAccion(
+                "¿Eliminar ocurrencia?",
+                "Esta acción eliminará únicamente esta fecha de tu serie recurrente."
+            );
+
+            if (!confirmacion.isConfirmed) return;
+
+            const eliminada = gestorOcurrencias.eliminarOcurrencia(
+                actividadId
+            );
+
+            if (!eliminada) {
+                notificarError("No fue posible eliminar la ocurrencia.");
+                return;
+            }
+
+            notificarExito("Ocurrencia eliminada correctamente.");
+            huboCambio = true;
+
         }
+
     }
 
-    renderizarTareas();
-    renderizarResumenTareas();
-    renderizarEstadisticas();
+    if (huboCambio) {
+        actualizarVistasActividades();
+    }
 
 });
 
@@ -365,8 +437,3 @@ obtenerFraseDelDia();
 
 // * Mostrar vista inicial
 navegar();
-
-renderizarTareas();
-renderizarResumenTareas();
-renderizarEstadisticas();
-renderizarAvanceDiario();

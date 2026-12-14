@@ -1,31 +1,36 @@
+// * Importar las clases de gestión
 import { taskManager } from "../clases/taskManager.js";
+import { trackerManager } from "../clases/trackerManager.js";
+import { occurrenceManager } from "../clases/occurrenceManager.js";
 
-// * Instanciamos nuestro gestor
+// * Instanciar los gestores compartidos
 export const gestor = new taskManager();
+export const gestorTrackers = new trackerManager();
+export const gestorOcurrencias = new occurrenceManager();
 
 // * Datos de prueba
 if (!localStorage.getItem("planificador_tareas")) {
 
     gestor.agregarTarea({
-        titulo: "Estudiar JavaScript",
-        descripcion: "Repasar eventos del DOM",
+        titulo: "Revision de cumplimiento de incapacidad",
+        descripcion: "Revisar incapacidad de la semana",
         categoria: "Estudio",
-        fecha: "2026-11-06",
-        estado: "completada" // para pruebas
+        fecha: "2026-12-10",
+        estado: "vencida"
     });
 
     gestor.agregarTarea({
-        titulo: "Actualizar portafolio",
-        descripcion: "Mejorar sección de contacto",
+        titulo: "Redactar informe de proyecto",
+        descripcion: "Revisar avances y conclusiones",
         categoria: "Personal",
-        fecha: "2026-11-04",
+        fecha: "2026-12-14",
         estado: "pendiente"
     });
 
 };
 
 // * Renderizar cards en vista tareas
-export function renderizarTareas(tareasAMostrar = gestor.obtenerTareas()) {
+export function renderizarTareas(tareasAMostrar = obtenerActividadesUnificadas()) {
 
     const contenedor = document.getElementById("contenedor-tareas");
 
@@ -41,7 +46,7 @@ export function renderizarTareas(tareasAMostrar = gestor.obtenerTareas()) {
                     <div class="card-body">
                         <h5>¡No tienes tareas pendientes!</h5>
                         <p>¡Qué juicioso! ¿Creamos una nueva para empezar?</p>
-                        <button type="button" class="boton-rosa" data-bs-toggle="modal" data-bs-target="#modalNuevaTarea">
+                        <button type="button" class="btn boton-rosa" data-bs-toggle="modal" data-bs-target="#modalNuevaTarea">
                             <span class="material-symbols-outlined">add_circle</span>
                             Añadir nueva tarea
                         </button>
@@ -54,15 +59,25 @@ export function renderizarTareas(tareasAMostrar = gestor.obtenerTareas()) {
 
     contenedor.innerHTML = tareas.map(tarea => {
 
+        // * Determinar si la actividad está vencida
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+
+        const fechaActividad = new Date(`${tarea.fechaEfectiva}T00:00:00`);
+
+        const estaVencida =
+            tarea.estado !== "completada" &&
+            fechaActividad < hoy;
+
         const estado = tarea.estado === "completada"
             ? "Completada"
-            : tarea.estaVencida()
+            : estaVencida
                 ? "Vencida"
                 : "Pendiente";
 
         const colorEstado = tarea.estado == "completada"
             ? "success"
-            : tarea.estaVencida()
+            : estaVencida
                 ? "danger"
                 : "warning";
 
@@ -79,9 +94,9 @@ export function renderizarTareas(tareasAMostrar = gestor.obtenerTareas()) {
                         <span class="badge rounded-pill text-bg-${colorEstado}">${estado}</span>
                     </div>
 
-                        <button type="button" class="boton-rosa boton-completar" data-id="${tarea.id}">${textoBoton}</button>
-                        <button type="button" class="boton-beige boton-editar" data-id="${tarea.id}">Editar</button>
-                        <button type="button" class="boton-rojo" data-id="${tarea.id}">Eliminar</button>
+                        <button type="button" class="btn boton-rosa boton-completar" data-id="${tarea.id}" data-tipo="${tarea.tipoActividad}">${textoBoton}</button>
+                        <button type="button" class="btn boton-beige boton-editar" data-id="${tarea.id}" data-tipo="${tarea.tipoActividad}">Editar</button>
+                        <button type="button" class="btn boton-rojo" data-id="${tarea.id}" data-tipo="${tarea.tipoActividad}">Eliminar</button>
 
                         <h5 class="card-title mt-3 ${tarea.estado === "completada" ? "texto-completada" : ""}">
                             ${tarea.titulo}
@@ -111,58 +126,39 @@ export function renderizarResumenTareas() {
     if (!contenedorResumen) return;
 
     // * Se pbtiene tareas pendientes y vencidas
-    const tareasPendientes = gestor.obtenerTareas()
-        .filter(tarea => tarea.estado !== "completada")
-        .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    const actividades = obtenerActividadesUnificadas()
+        .filter(a => a.estado !== "completada")
+        .sort((a, b) => a.fechaEfectiva.localeCompare(b.fechaEfectiva))
         .slice(0, 3);
 
     //*No hay tareas pendientes
-    if (tareasPendientes.length === 0) {
-
+    if (!actividades.length) {
         contenedorResumen.innerHTML = `
             <div class="col-12 text-center py-4">
                 <h5>¡Todo al día! 🎉</h5>
-                <p>No tienes tareas pendientes. ¡Disfruta tu tranquilidad!</p>
-            </div>
-        `;
-
+                <p>No tienes actividades pendientes.</p>
+            </div>`;
         return;
     }
 
-    contenedorResumen.innerHTML = tareasPendientes.map(tarea => {
+    const hoy = obtenerFechaLocal(new Date());
 
-        const vencida = tarea.estaVencida();
-
-        const estado = vencida ? "Vencida" : "Pendiente";
-
-        const colorEstado = vencida ? "danger" : "warning";
+    contenedorResumen.innerHTML = actividades.map(a => {
+        const vencida = a.fechaEfectiva < hoy;
 
         return `
             <div class="col-12">
                 <div class="card contenedor">
                     <div class="card-body">
-
-                        <span class="badge text-bg-${colorEstado}">
-                            ${estado}
+                        <span class="badge text-bg-${vencida ? "danger" : "warning"}">
+                            ${vencida ? "Vencida" : "Pendiente"}
                         </span>
-
-                        <h5 class="card-title mt-2">
-                            ${tarea.titulo}
-                        </h5>
-
-                        <p class="card-text">
-                            ${tarea.descripcion}
-                        </p>
-
-                        <small>
-                            Fecha: ${tarea.fecha} |
-                        </small>
-
+                        <h5 class="card-title mt-2">${a.titulo}</h5>
+                        <p>${a.descripcion ?? ""}</p>
+                        <small>Fecha: ${a.fechaEfectiva}</small>
                     </div>
                 </div>
-            </div>
-        `;
-
+            </div>`;
     }).join("");
 
 }
@@ -178,96 +174,84 @@ export function renderizarAvanceDiario() {
     const circuloAvance = document.getElementById("circulo-avance");
     const resumenAvance = document.getElementById("resumen-avance");
 
-    if ( !fechaHoy || !diaSemana || !porcentajeAvance || !circuloAvance || !resumenAvance ) return;
+    if (!fechaHoy || !diaSemana || !porcentajeAvance || !circuloAvance || !resumenAvance) return;
 
     // * Obtener fecha actual
     const hoy = new Date();
+    const fechaActual = obtenerFechaLocal(hoy);
 
-    // * Formatear fecha
-    const dia = hoy.getDate();
+    fechaHoy.textContent = hoy.getDate() + " " +
+        hoy.toLocaleDateString("es-CO", { month: "short" })
+            .replace(".", "").toUpperCase();
 
-    const mes = hoy.toLocaleDateString("es-CO", {
-        month: "short"
-    }).replace(".", "").toUpperCase();
+    diaSemana.textContent = "- " +
+        hoy.toLocaleDateString("es-CO", { weekday: "long" }) + " -";
 
-    const nombreDia = hoy.toLocaleDateString("es-CO", {
-        weekday: "long"
-    });
+    const actividadesHoy = obtenerActividadesUnificadas()
+        .filter(a => a.fechaEfectiva === fechaActual);
 
-    // * Mostrar fecha
-    fechaHoy.textContent = `${dia} ${mes}`;
-
-    diaSemana.textContent = `- ${nombreDia} -`;
-
-    // * Obtener fecha en formato YYYY-MM-DD usando hora local
-    const anio = hoy.getFullYear();
-    const mesNumero = String(hoy.getMonth() + 1).padStart(2, "0");
-    const diaNumero = String(hoy.getDate()).padStart(2, "0");
-
-    const fechaActual = `${anio}-${mesNumero}-${diaNumero}`;
-
-    // * Obtener tareas programadas para hoy
-    const tareasHoy = gestor.obtenerTareas().filter(
-        tarea => tarea.fecha === fechaActual
-    );
-
-    // * Contar tareas completadas
-    const tareasCompletadas = tareasHoy.filter(
-        tarea => tarea.estado === "completada"
+    const completadas = actividadesHoy.filter(
+        a => a.estado === "completada"
     ).length;
 
-    // * Calcular porcentaje
-    const totalTareas = tareasHoy.length;
+    const total = actividadesHoy.length;
 
-    const porcentaje = totalTareas > 0
-        ? Math.round((tareasCompletadas / totalTareas) * 100)
+    const porcentaje = total
+        ? Math.round(completadas / total * 100)
         : 0;
 
-    // * Actualizar porcentaje
     porcentajeAvance.textContent = `${porcentaje}%`;
-
-    // * Actualizar círculo de progreso
-    circuloAvance.style.setProperty(
-        "--porcentaje",
-        `${porcentaje}%`
-    );
-
-    circuloAvance.setAttribute(
-        "aria-valuenow",
-        porcentaje
-    );
+    circuloAvance.style.setProperty("--porcentaje", `${porcentaje}%`);
+    circuloAvance.setAttribute("aria-valuenow", porcentaje);
 
     // * Mostrar resumen
     resumenAvance.textContent =
-        `${tareasCompletadas} de ${totalTareas} tareas completadas`;
-
+        `${completadas} de ${total} actividades completadas`;
 }
 
 // * Renderizar estadísticas generales de tareas
 export function renderizarEstadisticas() {
-    
+
     // * Obtener los elementos del HTML
     const totalCompletadas = document.getElementById("total-completadas");
     const totalPendientes = document.getElementById("total-pendientes");
     const totalVencidas = document.getElementById("total-vencidas");
-    
+
     if (!totalCompletadas || !totalPendientes || !totalVencidas) return;
-    
+
+    const hoy = obtenerFechaLocal(new Date());
+
     // * Obtener las tareas almacenadas
     const tareas = gestor.obtenerTareas();
-    
+
+    const ocurrencias = gestorOcurrencias.obtenerOcurrencias()
+        .filter(o => o.estado !== "omitida")
+        .filter(o => gestorTrackers.obtenerTrackerPorId(o.trackerId));
+
+    const actividades = [
+        ...tareas.map(t => ({
+            fecha: t.fecha,
+            estado: t.estado
+        })),
+        ...ocurrencias.map(o => ({
+            fecha: o.obtenerFechaEfectiva(),
+            estado: o.estado
+        }))
+    ];
+
     // * Calcular cantidades
-    const completadas = tareas.filter(
-        tarea => tarea.estado === "completada"
+    const completadas = actividades.filter(
+        a => a.estado === "completada"
     ).length;
 
-    const vencidas = tareas.filter(
-        tarea => tarea.estaVencida()
+    const vencidas = actividades.filter(
+        a => a.estado !== "completada" && a.fecha < hoy
     ).length;
 
-    const pendientes = tareas.filter(
-        tarea => tarea.estado !== "completada" && !tarea.estaVencida()
+    const pendientes = actividades.filter(
+        a => a.estado !== "completada" && a.fecha >= hoy
     ).length;
+
 
     // * Actualizar el DOM
     totalCompletadas.textContent = completadas;
@@ -276,6 +260,170 @@ export function renderizarEstadisticas() {
 
 }
 
+// * Obtener tareas y ocurrencias en una sola colección
+export function obtenerActividadesUnificadas() {
+
+    // * Generar las ocurrencias del mes actual antes de consultar
+    sincronizarOcurrenciasMes();
+
+    const tareas = gestor.obtenerTareas();
+    const ocurrencias = gestorOcurrencias.obtenerOcurrencias();
+
+    // * Obtener límites del mes actual
+    const hoy = new Date();
+
+    const primerDiaMes = obtenerFechaLocal(
+        new Date(hoy.getFullYear(), hoy.getMonth(), 1)
+    );
+
+    const ultimoDiaMes = obtenerFechaLocal(
+        new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0)
+    );
+
+    // * Normalizar tareas únicas
+    const tareasNormalizadas = tareas.map(tarea => ({
+        ...tarea,
+        tipoActividad: "tarea",
+        fechaEfectiva: tarea.fecha
+    }));
+
+    // * Normalizar ocurrencias
+    const ocurrenciasNormalizadas = ocurrencias
+        .filter(ocurrencia => {
+
+            // * Ignorar ocurrencias eliminadas manualmente
+            if (ocurrencia.estado === "omitida") return false;
+
+            // * Recuperar el tracker correspondiente
+            const tracker = gestorTrackers.obtenerTrackerPorId(
+                ocurrencia.trackerId
+            );
+
+            // * Ignorar ocurrencias sin tracker asociado
+            if (!tracker) return false;
+
+            const fechaEfectiva = ocurrencia.obtenerFechaEfectiva();
+
+            // * Incluir todas las ocurrencias del mes actual
+            const perteneceMesActual =
+                fechaEfectiva >= primerDiaMes &&
+                fechaEfectiva <= ultimoDiaMes;
+
+            // * Conservar ocurrencias anteriores que sigan pendientes
+            const pendienteAnterior =
+                fechaEfectiva < primerDiaMes &&
+                ocurrencia.estado === "pendiente";
+
+            return perteneceMesActual || pendienteAnterior;
+        })
+        .map(ocurrencia => {
+
+            const tracker = gestorTrackers.obtenerTrackerPorId(
+                ocurrencia.trackerId
+            );
+
+            const fechaEfectiva = ocurrencia.obtenerFechaEfectiva();
+
+            return {
+                id: ocurrencia.id,
+                ocurrenciaId: ocurrencia.id,
+                trackerId: ocurrencia.trackerId,
+
+                tipoActividad: "ocurrencia",
+
+                titulo: tracker.titulo,
+                descripcion: tracker.descripcion,
+                categoria: tracker.categoria,
+
+                fecha: fechaEfectiva,
+                fechaEfectiva,
+
+                estado: ocurrencia.estado,
+
+                // * Conservar la información original
+                fechaProgramada: ocurrencia.fechaProgramada,
+                fechaReprogramada: ocurrencia.fechaReprogramada,
+                fechaCumplimiento: ocurrencia.fechaCumplimiento
+            };
+        });
+
+    // * Unificar ambas colecciones
+    const actividades = [
+        ...tareasNormalizadas,
+        ...ocurrenciasNormalizadas
+    ];
+
+    // * Ordenar por fecha efectiva
+    return actividades.sort((a, b) =>
+        a.fechaEfectiva.localeCompare(b.fechaEfectiva)
+    );
+}
+
+// * Obtener fecha local en formato YYYY-MM-DD
+function obtenerFechaLocal(fecha) {
+
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+
+    return `${anio}-${mes}-${dia}`;
+}
+
+// * Sincronizar ocurrencias de un mes
+export function sincronizarOcurrenciasMes(fecha = new Date()) {
+
+    const anio = fecha.getFullYear();
+    const mes = fecha.getMonth();
+
+    const fechaDesde = obtenerFechaLocal(
+        new Date(anio, mes, 1)
+    );
+
+    const fechaHasta = obtenerFechaLocal(
+        new Date(anio, mes + 1, 0)
+    );
+
+    // * Recorrer los trackers existentes
+    gestorTrackers.obtenerTrackers().forEach(tracker => {
+
+        // * Sincronizar periodos de pausa
+        gestorOcurrencias.sincronizarPausas(tracker);
+
+        // * Generar ocurrencias únicamente para trackers activos
+        if (tracker.estado === "activo") {
+
+            gestorOcurrencias.generarOcurrencias(
+                tracker,
+                fechaDesde,
+                fechaHasta
+            );
+
+        }
+
+    });
+}
+
+// * Función para actualizar todas las vistas relacionadas con actividades
+export function actualizarVistasActividades() {
+
+    // * Actualizar vista de tareas
+    renderizarTareas();
+
+    // * Actualizar resumen de inicio
+    renderizarResumenTareas();
+
+    // * Actualizar estadísticas
+    renderizarEstadisticas();
+
+    // * Actualizar avance diario
+    renderizarAvanceDiario();
+
+    // * Notificar a los demás módulos
+    document.dispatchEvent(
+        new CustomEvent("actividades:actualizadas")
+    );
+
+}
+
 // * Primera renderización
-renderizarTareas();
-renderizarResumenTareas();
+actualizarVistasActividades();

@@ -1,5 +1,5 @@
 // * Se crea la clase Tracker
-export class Tracker {
+export class tracker {
 
     constructor(
         id,
@@ -11,7 +11,8 @@ export class Tracker {
         fechaFin = null,
         estado = "activo",
         fechaCreacion = new Date().toISOString(),
-        periodosPausa = []
+        periodosPausa = [],
+        historialConfiguraciones = []
     ) {
 
         this.id = id;
@@ -27,6 +28,8 @@ export class Tracker {
 
         this.fechaCreacion = fechaCreacion;
         this.periodosPausa = periodosPausa;
+
+        this.historialConfiguraciones = historialConfiguraciones;
     }
 
 }

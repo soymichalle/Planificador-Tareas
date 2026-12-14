@@ -56,8 +56,8 @@ export function confirmarAccion(titulo, mensaje) {
         customClass: {
             popup: "alerta-pequena",
             title: "titulo-alerta",
-            confirmButton: "boton-confirmar",
-            cancelButton: "boton-cancelar"
+            confirmButton: "boton-rosa",
+            cancelButton: "boton-rojo"
         }
     });
 

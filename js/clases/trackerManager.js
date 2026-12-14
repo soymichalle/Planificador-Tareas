@@ -1,5 +1,5 @@
 // * Se importan las clases necesarias
-import { Tracker } from "./tracker.js";
+import { tracker } from "./tracker.js";
 
 // * Se define la clave de almacenamiento
 const CLAVE_TRACKERS = "planificador_trackers";
@@ -47,7 +47,7 @@ export class trackerManager {
 
         this.currentId++;
 
-        const nuevoTracker = new Tracker(
+        const nuevoTracker = new tracker(
             this.currentId,
             infoTracker.titulo,
             infoTracker.descripcion,
@@ -92,7 +92,7 @@ export class trackerManager {
                 : datos.trackers ?? [];
 
             this.trackers = trackersArray.map(trackerData =>
-                new Tracker(
+                new tracker(
                     trackerData.id,
                     trackerData.titulo,
                     trackerData.descripcion,
@@ -102,7 +102,8 @@ export class trackerManager {
                     trackerData.fechaFin,
                     trackerData.estado,
                     trackerData.fechaCreacion,
-                    trackerData.periodosPausa ?? []
+                    trackerData.periodosPausa ?? [],
+                    trackerData.historialConfiguraciones ?? []
                 )
             );
 
@@ -146,16 +147,102 @@ export class trackerManager {
     }
 
     // * Se crea el método para editar un tracker
-    editarTracker(id, nuevosDatos) {
+    editarTracker(id, nuevosDatos, opciones = {}) {
 
         const trackerActual = this.obtenerTrackerPorId(id);
 
-        if (!trackerActual) return false;
+        if (!trackerActual || !nuevosDatos) {
+            return false;
+        }
 
-        trackerActual.titulo = nuevosDatos.titulo;
-        trackerActual.descripcion = nuevosDatos.descripcion;
-        trackerActual.categoria = nuevosDatos.categoria;
-        trackerActual.fechaFin = nuevosDatos.fechaFin ?? null;
+        const fechaVigencia = opciones.desdeFecha ??
+            obtenerFechaActual();
+
+        if (
+            !this.validarFecha(fechaVigencia) ||
+            fechaVigencia < trackerActual.fechaInicio
+        ) {
+            return false;
+        }
+
+        const fechaFin = nuevosDatos.fechaFin ?? null;
+
+        if (
+            fechaFin &&
+            (
+                !this.validarFecha(fechaFin) ||
+                fechaFin < fechaVigencia
+            )
+        ) {
+            return false;
+        }
+
+        if (
+            !nuevosDatos.titulo?.trim() ||
+            !nuevosDatos.categoria ||
+            !this.validarRecurrencia(nuevosDatos.recurrencia)
+        ) {
+            return false;
+        }
+
+        if (!Array.isArray(trackerActual.historialConfiguraciones)) {
+            trackerActual.historialConfiguraciones = [];
+        }
+
+        const historial = trackerActual.historialConfiguraciones;
+
+        // * Conservar configuración inicial para el historial
+        if (historial.length === 0) {
+
+            historial.push({
+                fechaVigencia: trackerActual.fechaInicio,
+                titulo: trackerActual.titulo,
+                descripcion: trackerActual.descripcion,
+                categoria: trackerActual.categoria,
+                fechaFin: trackerActual.fechaFin,
+                recurrencia: this.normalizarRecurrencia(
+                    trackerActual.recurrencia
+                )
+            });
+
+        }
+
+        const nuevaConfiguracion = {
+            fechaVigencia,
+            titulo: nuevosDatos.titulo.trim(),
+            descripcion: nuevosDatos.descripcion ?? "",
+            categoria: nuevosDatos.categoria,
+            fechaFin,
+            recurrencia: this.normalizarRecurrencia(
+                nuevosDatos.recurrencia
+            )
+        };
+
+        // * Reemplazar configuración de la misma fecha
+        const indiceExistente = historial.findIndex(
+            item => item.fechaVigencia === fechaVigencia
+        );
+
+        if (indiceExistente !== -1) {
+
+            historial[indiceExistente] = nuevaConfiguracion;
+
+        } else {
+
+            historial.push(nuevaConfiguracion);
+
+        }
+
+        historial.sort((a, b) =>
+            a.fechaVigencia.localeCompare(b.fechaVigencia)
+        );
+
+        // * Actualizar información principal del tracker
+        trackerActual.titulo = nuevaConfiguracion.titulo;
+        trackerActual.descripcion = nuevaConfiguracion.descripcion;
+        trackerActual.categoria = nuevaConfiguracion.categoria;
+        trackerActual.fechaFin = nuevaConfiguracion.fechaFin;
+        trackerActual.recurrencia = nuevaConfiguracion.recurrencia;
 
         this.guardarTrackers();
 
@@ -243,4 +330,153 @@ export class trackerManager {
         return true;
     }
 
+
+    // * Se crea metodo para validar fecha en formato YYYY-MM-DD
+    validarFecha(fecha) {
+
+        if (typeof fecha !== "string") return false;
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+            return false;
+        }
+
+        const [anio, mes, dia] = fecha.split("-").map(Number);
+
+        const fechaValidada = new Date(anio, mes - 1, dia);
+
+        return (
+            fechaValidada.getFullYear() === anio &&
+            fechaValidada.getMonth() === mes - 1 &&
+            fechaValidada.getDate() === dia
+        );
+    }
+
+    // * Se crea metodo para validar configuración de recurrencia
+    validarRecurrencia(recurrencia) {
+
+        if (!recurrencia || typeof recurrencia !== "object") {
+            return false;
+        }
+
+        const { frecuencia, intervalo } = recurrencia;
+
+        if (!["diaria", "semanal", "mensual"].includes(frecuencia)) {
+            return false;
+        }
+
+        if (
+            !Number.isInteger(Number(intervalo)) ||
+            Number(intervalo) < 1
+        ) {
+            return false;
+        }
+
+        // * Validación semanal
+        if (frecuencia === "semanal") {
+
+            const dias = recurrencia.diasSemana;
+
+            if (!Array.isArray(dias) || dias.length === 0) {
+                return false;
+            }
+
+            if (!dias.every(dia =>
+                Number.isInteger(dia) && dia >= 0 && dia <= 6
+            )) {
+                return false;
+            }
+
+            if (new Set(dias).size !== dias.length) {
+                return false;
+            }
+        }
+
+        // * Validación mensual
+        if (frecuencia === "mensual") {
+
+            const diaMes = recurrencia.diaMes;
+
+            const diaValido =
+                diaMes === "ultimo" ||
+                (
+                    Number.isInteger(Number(diaMes)) &&
+                    Number(diaMes) >= 1 &&
+                    Number(diaMes) <= 31
+                );
+
+            if (!diaValido) return false;
+        }
+
+        return true;
+    }
+
+    // * Se crea metodo para configuración de recurrencia
+    normalizarRecurrencia(recurrencia) {
+
+        const configuracion = {
+            frecuencia: recurrencia.frecuencia,
+            intervalo: Number(recurrencia.intervalo)
+        };
+
+        if (configuracion.frecuencia === "semanal") {
+
+            configuracion.diasSemana = [
+                ...new Set(recurrencia.diasSemana.map(Number))
+            ].sort((a, b) => a - b);
+
+        }
+
+        if (configuracion.frecuencia === "mensual") {
+
+            configuracion.diaMes =
+                recurrencia.diaMes === "ultimo"
+                    ? "ultimo"
+                    : Number(recurrencia.diaMes);
+
+        }
+
+        return configuracion;
+    }
+    
+    // * Se crea metodo para obtener la configuración vigente en una fecha
+    obtenerConfiguracionEnFecha(id, fecha) {
+
+        const trackerActual = this.obtenerTrackerPorId(id);
+
+        if (!trackerActual || !this.validarFecha(fecha)) {
+            return null;
+        }
+
+        const configuracionBase = {
+            fechaVigencia: trackerActual.fechaInicio,
+            titulo: trackerActual.titulo,
+            descripcion: trackerActual.descripcion,
+            categoria: trackerActual.categoria,
+            fechaFin: trackerActual.fechaFin,
+            recurrencia: trackerActual.recurrencia
+        };
+
+        const historial = [
+            ...(trackerActual.historialConfiguraciones ?? [])
+        ].sort((a, b) =>
+            a.fechaVigencia.localeCompare(b.fechaVigencia)
+        );
+
+        const configuracionVigente = historial
+            .filter(item => item.fechaVigencia <= fecha)
+            .at(-1);
+
+        if (!configuracionVigente) {
+            return configuracionBase;
+        }
+
+        return {
+            fechaVigencia: configuracionVigente.fechaVigencia,
+            titulo: configuracionVigente.titulo,
+            descripcion: configuracionVigente.descripcion,
+            categoria: configuracionVigente.categoria,
+            fechaFin: configuracionVigente.fechaFin,
+            recurrencia: configuracionVigente.recurrencia
+        };
+    }
 }

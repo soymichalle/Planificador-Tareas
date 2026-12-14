@@ -223,6 +223,11 @@ export class occurrenceManager {
 
             const fechaProgramada = this.obtenerFechaLocal(fecha);
 
+            // * No generar ocurrencias durante periodos de pausa
+            if (this.estaEnPausa(tracker, fechaProgramada)) {
+                continue;
+            }
+
             // * Evitar ocurrencias duplicadas
             const yaExiste = this.ocurrencias.some(
                 item =>
@@ -423,7 +428,7 @@ export class occurrenceManager {
         this.guardarOcurrencias();
 
         return true;
-        
+
     }
 
     // * Comprobar si una fecha pertenece a un periodo de pausa
@@ -473,6 +478,24 @@ export class occurrenceManager {
         if (huboCambios) {
             this.guardarOcurrencias();
         }
+    }
+
+    // * Eliminar una ocurrencia individual
+    eliminarOcurrencia(id) {
+
+        const item = this.obtenerOcurrenciaPorId(id);
+
+        if (!item || item.estado === "omitida") {
+            return false;
+        }
+
+        item.estado = "omitida";
+        item.fechaCumplimiento = null;
+        item.motivoSuspension = "eliminacion_manual";
+
+        this.guardarOcurrencias();
+
+        return true;
     }
 
 }

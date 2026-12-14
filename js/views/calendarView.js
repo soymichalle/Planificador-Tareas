@@ -1,12 +1,5 @@
- // * Se importan los gestores necesarios
-import { gestor, renderizarTareas, renderizarResumenTareas, renderizarEstadisticas, renderizarAvanceDiario } from "./taskView.js";
-
-import { trackerManager } from "../clases/trackerManager.js";
-import { occurrenceManager } from "../clases/occurrenceManager.js";
-
-// * Se instancian los gestores
-const gestorTrackers = new trackerManager();
-const gestorOcurrencias = new occurrenceManager();
+// * Se importan los gestores necesarios
+import { gestor, gestorTrackers, gestorOcurrencias, renderizarTareas, renderizarResumenTareas, renderizarEstadisticas, renderizarAvanceDiario } from "./taskView.js";
 
 // * Variables del calendario
 let fechaCalendario = new Date();
@@ -224,14 +217,14 @@ function renderizarDetalleDia(fecha) {
         gestorTrackers.obtenerTrackerPorId(id);
 
     let contenido = `
-        <div class="detalle-dia-encabezado">
+        <div class="detalle-dia-encabezado p-2">
             <div>
-                <h2>Actividades del día</h2>
-                <p>${escaparHTML(formatearFecha(fecha))}</p>
-            </div>
-            <span class="badge rounded-pill text-bg-secondary">
+                <h1>Actividades del día</h1>
+                <p class="form-label">${escaparHTML(formatearFecha(fecha))}</p>
+                <span class="badge rounded-pill text-bg-danger">
                 ${tareas.length + ocurrencias.length} actividades
-            </span>
+                </span>
+            </div>
         </div>
     `;
 
@@ -255,7 +248,7 @@ function renderizarDetalleDia(fecha) {
     if (tareas.length > 0) {
 
         contenido += `
-            <h3 class="titulo-tipo-actividad">Tareas individuales</h3>
+            <h3 class="p-2">Tareas individuales</h3>
             <div class="lista-actividades">
         `;
 
@@ -286,11 +279,11 @@ function renderizarDetalleDia(fecha) {
                             ${estado}
                         </span>
 
-                        <h4>${escaparHTML(tarea.titulo)}</h4>
+                        <h4 class="form-label">${escaparHTML(tarea.titulo)}</h4>
 
-                        <p>${escaparHTML(tarea.descripcion)}</p>
+                        <p class="form-label">${escaparHTML(tarea.descripcion)}</p>
 
-                        <small>
+                        <small class="form-label">
                             ${escaparHTML(tarea.categoria)}
                         </small>
 
@@ -300,7 +293,7 @@ function renderizarDetalleDia(fecha) {
 
                         <button
                             type="button"
-                            class="boton-rosa"
+                            class="btn boton-rosa"
                             data-accion="completar-tarea"
                             data-id="${tarea.id}">
                             ${boton}
@@ -320,7 +313,6 @@ function renderizarDetalleDia(fecha) {
     if (ocurrencias.length > 0) {
 
         contenido += `
-            <h3 class="titulo-tipo-actividad">Actividades recurrentes</h3>
             <div class="lista-actividades">
         `;
 
@@ -359,19 +351,12 @@ function renderizarDetalleDia(fecha) {
 
                         <p>Actividad recurrente</p>
 
-                        ${
-                            item.fechaReprogramada
-                                ? `<small>Programada originalmente: ${escaparHTML(item.fechaProgramada)}</small>`
-                                : ""
-                        }
-
                     </div>
 
                     <div class="actividad-calendario-acciones">
 
-                        ${
-                            item.estado === "pendiente"
-                                ? `
+                        ${item.estado === "pendiente"
+                    ? `
                                     <button
                                         type="button"
                                         class="boton-rosa"
@@ -381,46 +366,67 @@ function renderizarDetalleDia(fecha) {
                                     </button>
 
                                     <div class="reprogramar-actividad">
-
-                                        <input
-                                            type="date"
-                                            class="form-control"
-                                            value="${fechaEfectiva}"
-                                            data-fecha-ocurrencia="${item.id}"
-                                            aria-label="Nueva fecha">
-
+                                        
                                         <button
                                             type="button"
-                                            class="boton-beige"
-                                            data-accion="reprogramar-ocurrencia"
+                                            class="btn boton-beige"
+                                            data-accion="mostrar-reprogramacion"
                                             data-id="${item.id}">
                                             Reprogramar
                                         </button>
 
+                                        <div class="formulario-reprogramacion d-none"
+                                            data-formulario-reprogramacion="${item.id}">
+
+                                            <label for="fecha-ocurrencia-${item.id}">
+                                                Nueva fecha
+                                            </label>
+
+                                            <input
+                                                type="date"
+                                                class="form-control py-2"
+                                                id="fecha-ocurrencia-${item.id}"
+                                                data-fecha-ocurrencia="${item.id}"
+                                                value="${fechaEfectiva}">
+
+                                            <button
+                                                type="button"
+                                                class="btn boton-rosa py-2 mt-2"
+                                                data-accion="reprogramar-ocurrencia"
+                                                data-id="${item.id}">
+                                                Guardar cambio
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="btn boton-rojo py-2 m-2"
+                                                data-accion="cancelar-reprogramacion"
+                                                data-id="${item.id}">
+                                                Cancelar
+                                            </button>
+                                        </div>
                                     </div>
                                 `
-                                : ""
-                        }
+                    : ""
+                }
 
-                        ${
-                            item.estado === "completada"
-                                ? `
+                        ${item.estado === "completada"
+                    ? `
                                     <button
                                         type="button"
-                                        class="boton-beige"
+                                        class="btn boton-beige"
                                         data-accion="deshacer-ocurrencia"
                                         data-id="${item.id}">
-                                        Deshacer cumplimiento
+                                        Deshacer
                                     </button>
                                 `
-                                : ""
-                        }
+                    : ""
+                }
 
-                        ${
-                            item.estado === "suspendida"
-                                ? `<small>Esta ocurrencia se conserva en el historial.</small>`
-                                : ""
-                        }
+                        ${item.estado === "suspendida"
+                    ? `<small>Esta ocurrencia se conserva en el historial.</small>`
+                    : ""
+                }
 
                     </div>
 
@@ -528,6 +534,24 @@ document.getElementById("detalle-dia")
                 );
 
                 break;
+            }
+
+            case "mostrar-reprogramacion": {
+                const formulario = document.querySelector(
+                    `[data-formulario-reprogramacion="${id}"]`
+                );
+
+                formulario?.classList.remove("d-none");
+                return;
+            }
+
+            case "cancelar-reprogramacion": {
+                const formulario = document.querySelector(
+                    `[data-formulario-reprogramacion="${id}"]`
+                );
+
+                formulario?.classList.add("d-none");
+                return;
             }
 
         }
