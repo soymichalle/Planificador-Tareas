@@ -4,7 +4,13 @@ Proyecto desarrollado para organizar y gestionar tiempos y tareas desde la web.
 
 ## Funcionalidades
 
-* En proceso
+* Crear, editar, completar y eliminar tareas únicas.
+* Crear y gestionar trackers con recurrencias diarias, semanales y mensuales.
+* Generar y administrar ocurrencias de actividades recurrentes.
+* Consultar actividades y compromisos desde el calendario.
+* Visualizar el progreso diario mediante métricas de cumplimiento.
+* Buscar tareas por su nombre y acceder rápidamente a ellas.
+* Filtrar y consultar actividades según su estado y programación.
 
 ## Tecnologías
 
@@ -19,6 +25,10 @@ Proyecto desarrollado para organizar y gestionar tiempos y tareas desde la web.
 
 1. Clonar el repositorio.
 2. Abrir el archivo `index.html` en el navegador.
+
+## BackEnd - NO CONECTADO AL FRONT
+
+[BackEnd no conectado al Frontend](https://github.com/soymichalle/Planificador-Web-BackEnd)
 
 ## Trello
 
